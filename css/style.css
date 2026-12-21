@@ -460,3 +460,10 @@ body.night .clock { filter: brightness(.5) saturate(.7); }
 .pmove { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
 .pmove button { border: 0; background: rgba(255,255,255,.7); border-radius: 14px; padding: 7px 12px; font: inherit; font-size: 13px; color: #8a5a2b; }
 .pcode { width: 100%; box-sizing: border-box; border: 2px solid #f1d6a4; border-radius: 14px; padding: 8px; font: 12px/1.4 ui-monospace, Menlo, monospace; word-break: break-all; resize: none; user-select: text; -webkit-user-select: text; background: #fff; margin-bottom: 10px; }
+/* Puffy account on the login screen */
+.pacct { margin: 0 auto 14px; max-width: 360px; }
+.pacct h3 { margin: 6px 0 8px; }
+.pnote { font-size: 12px; color: #9c7d89; margin: 6px 0; }
+.plink { border: 0; background: none; font: inherit; font-size: 13px; color: #b0607a; text-decoration: underline; margin-top: 6px; }
+.paddform input[type=password] { margin-top: 8px; }
+.pselect { width: 100%; border: 2px solid #f1d6a4; border-radius: 14px; padding: 9px 10px; font: inherit; background: #fff; margin-bottom: 8px; }

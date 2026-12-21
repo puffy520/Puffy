@@ -14,16 +14,17 @@
 | `js/puffy-art.js` | Puffy 的 SVG 畫法和衣服 |
 | `js/talk.js` | Puffy 的內建聊天（不用 AI，離線也能聊） |
 | `js/game.js` | 遊戲主體：數值、餵食、散步、洗澡、商店、任務、禮物 |
+| `js/cloud.js` | 登入（Puffy 帳號、匿名）和資料庫存取，帳號進度存到雲端 |
 | `js/friends.js` | 好友功能：用名字或 ID 加好友、在線狀態、拜訪好友家 |
-| `js/login.js` | 開場選玩家、匯出／匯入進度 |
+| `js/login.js` | 開場畫面：Puffy 帳號註冊／登入、本機玩家、匯出／匯入進度 |
 | `js/firebase-config.js` | Firebase 專案設定（apiKey、projectId） |
 | `firestore.rules` | Firebase 資料庫的安全規則 |
 | `icon.png` | 網站圖示 |
 
 ## 修改時要注意
 
-- 每位玩家的進度存在自己瀏覽器的 localStorage，不在伺服器上。
-- **好友功能的安全規則**：`js/friends.js` 存進資料庫的欄位，必須和 `firestore.rules` 允許的欄位一致，不然存檔會失敗。改了其中一個，就要一起改另一個，再把 `firestore.rules` 的內容貼到 Firebase 主控台 → Firestore Database → 規則 → 發布。
+- 本機玩家的進度存在瀏覽器的 localStorage；用 Puffy 帳號登入的玩家，進度存在 Firebase 的 `saves/{uid}`。
+- **安全規則**：`js/cloud.js`、`js/friends.js` 存進資料庫的欄位，必須和 `firestore.rules` 允許的欄位一致，不然存檔會失敗。改了其中一個，就要一起改另一個，再把 `firestore.rules` 的內容貼到 Firebase 主控台 → Firestore Database → 規則 → 發布。
 - 不要放任何密碼或私人資料到這個倉庫，它是公開的。`firebase-config.js` 裡的 apiKey 本來就是公開的，安全是靠 `firestore.rules` 保護。
 - 推送到 `main` 後，大約 1～2 分鐘網址就會更新。
 

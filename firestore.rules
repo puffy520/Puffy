@@ -1,5 +1,5 @@
 rules_version = '2';
-// Security rules for Puffy's friends feature (js/friends.js).
+// Security rules for Puffy's accounts (js/cloud.js, js/login.js) and friends (js/friends.js).
 // Paste this whole file into Firebase console → Firestore Database → Rules → Publish.
 // Every player signs in anonymously; a player document can only be changed by the device that created it,
 // except "pets", which any signed-in player can raise by exactly 1 (petting a friend's Puffy).
@@ -18,6 +18,15 @@ service cloud.firestore {
     }
     function ownsPlayer(id) {
       return get(/databases/$(database)/documents/players/$(id)).data.owner == request.auth.uid;
+    }
+
+    // saves/{uid}: a Puffy account's game progress; only that account can read or write it
+    match /saves/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['state', 'at', 'login'])
+        && request.resource.data.state is string && request.resource.data.state.size() < 400000
+        && request.resource.data.at == request.time;
     }
 
     match /players/{id} {

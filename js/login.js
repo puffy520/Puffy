@@ -14,10 +14,20 @@
     zh: { title: '誰要陪 Puffy 玩？', sub: '每位玩家都有自己的 Puffy、設定和紀錄', add: '＋ 新增玩家', name: '你的名字', ok: '開始玩', cancel: '取消',
       cloud: '用我的 Claude 帳號', cloudSub: '紀錄存在帳號裡，換裝置也能接著玩', cloudLoading: '正在讀取雲端紀錄…', cloudFail: '雲端紀錄讀取失敗，請稍後再試，或先用本機玩家', local: '這台裝置的玩家',
       moveOut: '📤 匯出進度', moveIn: '📥 匯入進度', moveOutTip: '把下面整段代碼複製起來，到新網址按「匯入進度」貼上：', moveInTip: '把匯出的代碼貼在這裡：', copy: '複製', copied: '已複製 ✓', importOk: '匯入了 {n} 位玩家 🎉', importBad: '代碼不對，請確認整段都有複製到', moveNone: '這台裝置還沒有玩家可以匯出', close: '關閉',
+      acctTitle: 'Puffy 帳號', acctSub: '進度自動存到雲端，換手機也能接著玩', login: '🔑 登入', signup: '✨ 註冊帳號', logoutA: '登出',
+      loginId: '帳號名稱或 Email', password: '密碼（至少 6 個字）', signupGo: '註冊並開始玩', loginGo: '登入',
+      carry: '把哪位玩家的進度帶進帳號？', carryNone: '不帶，從新開始', acctLoading: '正在讀取帳號進度…', acctFail: '讀不到帳號進度，請確認網路後再試',
+      eExists: '這個帳號名稱已經有人用了', eWrong: '帳號或密碼不對', eWeak: '密碼至少要 6 個字', eBadName: '帳號名稱請用 3～20 個英文字母或數字', eOff: '帳號功能還沒開通', eMany: '試太多次了，請稍後再試', eNet: '連不上伺服器，請確認網路',
+      forgot: '忘記密碼？', forgotSent: '重設密碼的信寄到 {e} 了', forgotName: '用帳號名稱註冊的帳號沒辦法自己重設密碼，請找管理員幫忙', acctSyncNote: '同一個帳號同時在兩台裝置玩，以最後存的為準',
       delQ: '要刪除玩家「{n}」和他的所有紀錄嗎？', edit: '改名字和圖示', save: '儲存', del: '刪除', empty: '還沒有玩家，先新增一位吧！', me: '我' },
     en: { title: "Who's playing with Puffy?", sub: 'Each player has their own Puffy, settings and records', add: '+ New player', name: 'Your name', ok: 'Play', cancel: 'Cancel',
       cloud: 'Use my Claude account', cloudSub: 'Saved to your account, continue on any device', cloudLoading: 'Loading your saved game…', cloudFail: "Couldn't load your cloud save. Try again later, or play as a local player", local: 'Players on this device',
       moveOut: '📤 Export progress', moveIn: '📥 Import progress', moveOutTip: 'Copy this whole code, then on the new site tap "Import progress" and paste it:', moveInTip: 'Paste the exported code here:', copy: 'Copy', copied: 'Copied ✓', importOk: 'Imported {n} players 🎉', importBad: "That code doesn't work. Make sure you copied all of it", moveNone: 'No players on this device to export', close: 'Close',
+      acctTitle: 'Puffy account', acctSub: 'Progress saves to the cloud, so you can carry on from any phone', login: '🔑 Log in', signup: '✨ Sign up', logoutA: 'Log out',
+      loginId: 'Account name or email', password: 'Password (6+ characters)', signupGo: 'Sign up and play', loginGo: 'Log in',
+      carry: "Bring which player's progress into the account?", carryNone: 'None, start fresh', acctLoading: 'Loading your account…', acctFail: "Couldn't load your account. Check your connection and try again",
+      eExists: 'That account name is taken', eWrong: 'Wrong account name or password', eWeak: 'Password needs at least 6 characters', eBadName: 'Use 3-20 letters or numbers for the account name', eOff: 'Accounts are not switched on yet', eMany: 'Too many tries. Please wait a bit', eNet: "Can't reach the server. Check your connection",
+      forgot: 'Forgot password?', forgotSent: 'A reset email was sent to {e}', forgotName: 'Accounts made with a name (no email) cannot reset the password themselves. Ask the admin for help', acctSyncNote: 'Playing one account on two devices at once: the last save wins',
       delQ: 'Delete player "{n}" and all their records?', edit: 'Change name and icon', save: 'Save', del: 'Delete', empty: 'No players yet. Add one first!', me: 'Me' },
   };
   const t = (k) => L[lang][k];
@@ -87,6 +97,136 @@
 
   function logout() { ss.del('puffy-cur'); location.reload(); }
 
+  // ----- Puffy account (js/cloud.js): progress saved in the cloud, synced across devices -----
+  const C = window.PuffyCloud;
+  const acctOn = !!(C && C.enabled);
+  async function accountProfile() {
+    C.useAccount(true);
+    const acc = C.account; if (!acc) throw new Error('SIGNED_OUT');
+    const cloud = await withTimeout(C.loadSave(), 12000);
+    let data = cloud && cloud.state ? cloud.state : null, lastAt = cloud ? cloud.at : 0;
+    let lastJson = data ? JSON.stringify(data) : '', pending = null, writing = null, timer = null;
+    const flush = () => {
+      if (writing) return writing.then(flush);
+      if (!pending) return Promise.resolve();
+      const json = pending; pending = null;
+      if (json === lastJson) return Promise.resolve();
+      writing = C.writeSave(JSON.parse(json))
+        .then((at) => { lastJson = json; lastAt = at; })
+        .catch(() => { if (!pending) pending = json; })
+        .finally(() => { writing = null; });
+      return writing;
+    };
+    const P = {
+      id: 'acct', account: true, cloud: true, name: (data && data.nick) || acc.login, em: '☁️', data,
+      rename() {},
+      store(S) {
+        const c = Object.assign({}, S); if (Array.isArray(c.chat)) c.chat = c.chat.slice(-40);
+        pending = JSON.stringify(c); ls.set('puffy-lang', S.lang);
+        clearTimeout(timer); timer = setTimeout(flush, 4000);
+      },
+      flush, logout,
+    };
+    // another device saved after us: reload to pick up its progress
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { flush(); return; }
+      C.loadSave().then((c) => { if (c && c.at > lastAt + 1500 && !pending && !writing) location.reload(); }).catch(() => {});
+    });
+    return P;
+  }
+  async function pickAccount() {
+    const msg = $('loginMsg'); msg.textContent = t('acctLoading');
+    try {
+      const P = await accountProfile();
+      ss.set('puffy-cur', 'account'); msg.textContent = ''; start(P);
+    } catch (e) {
+      ss.del('puffy-cur'); box.classList.add('on'); render();
+      if (String(e.message) === 'SIGNED_OUT') { render(); return; }
+      msg.textContent = t('acctFail');
+    }
+  }
+  function authError(e) {
+    const c = String((e && (e.code || e.message)) || '');
+    if (/EMAIL_EXISTS/.test(c)) return t('eExists');
+    if (/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|USER_NOT_FOUND|INVALID_CREDENTIAL/.test(c)) return t('eWrong');
+    if (/WEAK_PASSWORD/.test(c)) return t('eWeak');
+    if (/INVALID_EMAIL|MISSING_EMAIL/.test(c)) return t('eBadName');
+    if (/OPERATION_NOT_ALLOWED|ADMIN_ONLY|CONFIGURATION_NOT_FOUND/.test(c)) return t('eOff');
+    if (/TOO_MANY/.test(c)) return t('eMany');
+    return t('eNet');
+  }
+  function accountRow(cr) {
+    const wrap = document.createElement('div'); wrap.className = 'pacct';
+    const h = document.createElement('h3'); h.textContent = t('acctTitle'); wrap.appendChild(h);
+    const acc = C.account;
+    if (acc) {
+      wrap.appendChild(btn('☁️', acc.login, t('acctSub'), () => pickAccount(), null, null));
+      const out = document.createElement('button'); out.type = 'button'; out.className = 'plink'; out.textContent = t('logoutA');
+      out.addEventListener('click', () => { C.signOut(); ss.del('puffy-cur'); render(); });
+      wrap.appendChild(out);
+    } else {
+      const row = document.createElement('div'); row.className = 'prow2';
+      const a = document.createElement('button'); a.type = 'button'; a.textContent = t('login'); a.addEventListener('click', () => accountForm(false));
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'primary'; b.textContent = t('signup'); b.addEventListener('click', () => accountForm(true));
+      row.appendChild(a); row.appendChild(b); wrap.appendChild(row);
+      const sub = document.createElement('p'); sub.className = 'pnote'; sub.textContent = t('acctSub'); wrap.appendChild(sub);
+    }
+    cr.appendChild(wrap);
+  }
+  function accountForm(isNew) {
+    const list = $('plist'); list.innerHTML = ''; $('cloudRow').innerHTML = ''; $('loginMsg').textContent = '';
+    const f = document.createElement('form'); f.className = 'paddform';
+    const h = document.createElement('h3'); h.textContent = isNew ? t('signup') : t('login'); f.appendChild(h);
+    const id = document.createElement('input'); id.placeholder = t('loginId'); id.autocomplete = 'username'; id.autocapitalize = 'none'; id.spellcheck = false; id.maxLength = 60; f.appendChild(id);
+    const pw = document.createElement('input'); pw.type = 'password'; pw.placeholder = t('password'); pw.autocomplete = isNew ? 'new-password' : 'current-password'; pw.maxLength = 60; f.appendChild(pw);
+    let carry = null;
+    if (isNew && prof.list.length) {
+      const lb = document.createElement('p'); lb.className = 'pnote'; lb.textContent = t('carry'); f.appendChild(lb);
+      carry = document.createElement('select'); carry.className = 'pselect';
+      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = t('carryNone'); carry.appendChild(o0);
+      for (const p of prof.list) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.em + ' ' + p.name; carry.appendChild(o); }
+      if (prof.list.length === 1) carry.value = prof.list[0].id;
+      f.appendChild(carry);
+    }
+    const err = document.createElement('p'); err.className = 'loginmsg'; f.appendChild(err);
+    const row = document.createElement('div'); row.className = 'prow2';
+    const no = document.createElement('button'); no.type = 'button'; no.textContent = t('cancel'); no.addEventListener('click', render);
+    const yes = document.createElement('button'); yes.type = 'submit'; yes.className = 'primary'; yes.textContent = isNew ? t('signupGo') : t('loginGo');
+    row.appendChild(no); row.appendChild(yes); f.appendChild(row);
+    if (!isNew) {
+      const fg = document.createElement('button'); fg.type = 'button'; fg.className = 'plink'; fg.textContent = t('forgot');
+      fg.addEventListener('click', () => {
+        const v = id.value.trim();
+        if (!v.includes('@')) { err.textContent = t('forgotName'); return; }
+        C.resetPassword(v).then(() => { err.textContent = t('forgotSent').replace('{e}', v); }, (e) => { err.textContent = authError(e); });
+      });
+      f.appendChild(fg);
+    }
+    f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const login = id.value.trim(), pass = pw.value;
+      if (!login.includes('@') && !/^[a-z0-9_.-]{3,20}$/i.test(login)) { err.textContent = t('eBadName'); id.focus(); return; }
+      if (pass.length < 6) { err.textContent = t('eWeak'); pw.focus(); return; }
+      yes.disabled = true; err.textContent = t('acctLoading');
+      try {
+        if (isNew) {
+          await C.signUp(login, pass); C.useAccount(true);
+          const from = carry && carry.value ? ls.get(SAVE + ':' + carry.value) : null;
+          const p = carry && carry.value ? prof.list.find((x) => x.id === carry.value) : null;
+          const first = from ? Object.assign({}, from) : { lang };
+          if (!from) first.nick = login.includes('@') ? login.split('@')[0].slice(0, 12) : login.slice(0, 12);
+          else if (p && !first.nick) first.nick = p.name;
+          delete first.onlineId;
+          await C.writeSave(first);
+        } else {
+          await C.signIn(login, pass);
+        }
+        pickAccount();
+      } catch (ex) { err.textContent = authError(ex); yes.disabled = false; }
+    });
+    list.appendChild(f); setTimeout(() => id.focus(), 50);
+  }
+
   // ----- UI -----
   const box = $('login');
   function start(P) {
@@ -126,8 +266,10 @@
     $('loginTitle').textContent = t('title'); $('loginSub').textContent = t('sub');
     $('loginLang').textContent = lang === 'zh' ? 'EN' : '中';
     const cr = $('cloudRow'); cr.innerHTML = '';
+    if (acctOn) accountRow(cr);
     getCloud().then((c) => {
-      cr.innerHTML = '';
+      if (!c) return;
+      cr.innerHTML = ''; if (acctOn) accountRow(cr);
       const nick = ls.get('puffy-cloudnick:' + (c && c.uid)) || (c && c.name);
       if (c) cr.appendChild(btn('☁️', t('cloud') + (nick ? '（' + nick + '）' : ''), t('cloudSub'), () => pick('cloud'), null,
         () => showForm({ title: t('edit'), name: nick || '', noEmoji: true, onSave: (n) => { ls.set('puffy-cloudnick:' + c.uid, n); render(); } })));
@@ -242,6 +384,7 @@
 
   const cur = ss.get('puffy-cur');
   if (cur === 'cloud') { box.classList.add('on'); render(); pickCloud(); }
+  else if (cur === 'account' && acctOn && C.account) pickAccount();
   else if (cur && prof.list.some((x) => x.id === cur)) pick(cur);
   else { box.classList.add('on'); render(); }
 })();

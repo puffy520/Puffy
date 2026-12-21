@@ -21,13 +21,8 @@
 // The game calls PuffyFriends.init(api) once it has started (see game.js).
 // ============================================================================
 window.PuffyFriends = (() => {
-  const CFG = window.PUFFY_FIREBASE || null;
-  const enabled = !!(CFG && CFG.apiKey && CFG.projectId);
-  const EMU = (CFG && CFG.emulator) || {};
-  const AUTH = (EMU.auth ? EMU.auth + '/' : 'https://') + 'identitytoolkit.googleapis.com/v1';
-  const TOKEN = (EMU.auth ? EMU.auth + '/' : 'https://') + 'securetoken.googleapis.com/v1';
-  const DOCS_NAME = enabled ? 'projects/' + CFG.projectId + '/databases/(default)/documents' : '';
-  const FS = (EMU.firestore || 'https://firestore.googleapis.com') + '/v1/' + DOCS_NAME;
+  const C = window.PuffyCloud;
+  const enabled = !!(C && C.enabled);
   const ID_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I, O, 0, 1
   const ID_RE = /^[A-HJ-NP-Z2-9]{6}$/;
   const ONLINE_MS = 3 * 60 * 1000, SYNC_MS = 60 * 1000, MAX_FRIENDS = 100, MAX_PETS_PER_VISIT = 20;
@@ -76,85 +71,9 @@ window.PuffyFriends = (() => {
   const t = (k) => { const d = T[(G && G.S.lang) || 'zh'] || T.zh; return d[k] != null ? d[k] : k; };
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-  // ---------------------------------------------------------------- auth ----
-  const AUTH_KEY = 'puffy-fb-auth';
-  let auth = ls.get(AUTH_KEY);
-  async function post(url, body, token, form) {
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: Object.assign({ 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}),
-      body: form ? body : JSON.stringify(body),
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) { const e = new Error((j.error && j.error.message) || ('HTTP ' + r.status)); e.status = r.status; throw e; }
-    return j;
-  }
-  let tokenP = null;
-  function token() {
-    if (auth && auth.idToken && auth.exp - 60000 > Date.now()) return Promise.resolve(auth.idToken);
-    if (!tokenP) {
-      tokenP = (async () => {
-        if (auth && auth.refreshToken) {
-          try {
-            const j = await post(TOKEN + '/token?key=' + CFG.apiKey, 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(auth.refreshToken), null, true);
-            auth = { uid: j.user_id, idToken: j.id_token, refreshToken: j.refresh_token, exp: Date.now() + Number(j.expires_in) * 1000 };
-            ls.set(AUTH_KEY, auth); return auth.idToken;
-          } catch (e) { if (!e.status || e.status >= 500) throw e; } // a refused refresh token: sign up again below
-        }
-        const j = await post(AUTH + '/accounts:signUp?key=' + CFG.apiKey, { returnSecureToken: true });
-        auth = { uid: j.localId, idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + Number(j.expiresIn) * 1000 };
-        ls.set(AUTH_KEY, auth); return auth.idToken;
-      })().finally(() => { tokenP = null; });
-    }
-    return tokenP;
-  }
-
-  // ------------------------------------------------------- firestore REST ----
-  function enc(v) {
-    if (v === null || v === undefined) return { nullValue: null };
-    if (Array.isArray(v)) return { arrayValue: { values: v.map(enc) } };
-    switch (typeof v) {
-      case 'string': return { stringValue: v };
-      case 'boolean': return { booleanValue: v };
-      case 'number': return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
-      default: { const f = {}; for (const k of Object.keys(v)) f[k] = enc(v[k]); return { mapValue: { fields: f } }; }
-    }
-  }
-  function dec(x) {
-    if (!x) return null;
-    if ('stringValue' in x) return x.stringValue;
-    if ('integerValue' in x) return Number(x.integerValue);
-    if ('doubleValue' in x) return x.doubleValue;
-    if ('booleanValue' in x) return x.booleanValue;
-    if ('timestampValue' in x) return Date.parse(x.timestampValue);
-    if ('arrayValue' in x) return (x.arrayValue.values || []).map(dec);
-    if ('mapValue' in x) return decFields(x.mapValue.fields);
-    return null;
-  }
-  function decFields(f) { const o = {}; for (const k of Object.keys(f || {})) o[k] = dec(f[k]); return o; }
-  const docOut = (d) => Object.assign(decFields(d.fields), { id: d.name.split('/').pop() });
-  const full = (path) => DOCS_NAME + '/' + path;
-
-  async function api(method, path, body) {
-    const tk = await token();
-    const r = await fetch(FS + path, {
-      method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (r.status === 404 && method === 'GET') return null;
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) { const e = new Error((j.error && j.error.message) || ('HTTP ' + r.status)); e.status = r.status; throw e; }
-    return j;
-  }
-  const getDoc = async (path) => { const d = await api('GET', '/' + path); return d ? docOut(d) : null; };
-  const commit = (writes) => api('POST', ':commit', { writes });
-  async function query(parent, sq) { const rows = await api('POST', (parent ? '/' + parent : '') + ':runQuery', { structuredQuery: sq }); return rows.filter((r) => r.document).map((r) => docOut(r.document)); }
-  async function getMany(ids) {
-    if (!ids.length) return [];
-    const rows = await api('POST', ':batchGet', { documents: ids.map((id) => full('players/' + id)) });
-    const map = {}; for (const r of rows) if (r.found) { const d = docOut(r.found); map[d.id] = d; }
-    return ids.map((id) => map[id]).filter(Boolean);
-  }
+  const { enc, getDoc, commit, query, full } = C || {};
+  const token = () => C.token();
+  const getMany = (ids) => C.getMany(ids.map((id) => 'players/' + id));
   const eq = (field, value) => ({ fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: enc(value) } });
 
   // ------------------------------------------------------------ my player ----
@@ -165,7 +84,7 @@ window.PuffyFriends = (() => {
   function myFields() {
     const S = G.S, name = String(G.pname() || 'Puffy').slice(0, 12);
     return {
-      owner: auth.uid, name, nameLower: name.toLowerCase(), em: G.PROFILE.em || '🐾',
+      owner: C.uid(), name, nameLower: name.toLowerCase(), em: G.PROFILE.em || '🐾',
       look: { body: S.outfit.body || 'none', head: S.outfit.head || 'none', house: S.house || 'cushion', wall: S.wall || 'dots', wallArt: (S.decor && S.decor.wall) || '', floor: (S.decor && S.decor.floor) || '' },
       friends: (me && me.friends) || [],
     };
@@ -176,8 +95,8 @@ window.PuffyFriends = (() => {
     for (let i = 0; i < 6; i++) {
       const id = newId(), f = myFields(); f.pets = 0;
       try {
-        await commit([{ update: { name: full('players/' + id), fields: enc(f).mapValue.fields }, currentDocument: { exists: false }, updateTransforms: stamp('players/' + id, 'lastSeen') }]);
-        ls.set(meKey, { id, uid: auth.uid });
+        await commit([{ update: { name: full('players/' + id), fields: C.fields(f) }, currentDocument: { exists: false }, updateTransforms: stamp('players/' + id, 'lastSeen') }]);
+        if (G.PROFILE.account) { G.S.onlineId = id; G.save(); } else ls.set(meKey, { id, uid: C.uid() });
         me = Object.assign(f, { id, lastSeen: Date.now() }); return me;
       } catch (e) { if (e.status !== 409 && e.status !== 400 && e.status !== 403) throw e; } // ID taken: try another
     }
@@ -188,10 +107,11 @@ window.PuffyFriends = (() => {
     if (!readyP) {
       readyP = (async () => {
         await token();
-        const saved = ls.get(meKey);
-        if (saved && saved.uid === auth.uid && ID_RE.test(saved.id)) {
+        // a Puffy account keeps its friends ID in the cloud save; local players keep it on this device
+        const saved = G.PROFILE.account ? { id: G.S.onlineId, uid: C.uid() } : ls.get(meKey);
+        if (saved && saved.uid === C.uid() && ID_RE.test(saved.id || '')) {
           const d = await getDoc('players/' + saved.id);
-          if (d && d.owner === auth.uid) { me = d; await sync(); return me; }
+          if (d && d.owner === C.uid()) { me = d; await sync(); return me; }
         }
         return createMe();
       })().catch((e) => { readyP = null; throw e; });
@@ -204,7 +124,7 @@ window.PuffyFriends = (() => {
     const f = myFields(), json = JSON.stringify(f);
     if (!force && json === lastSyncJson && Date.now() - (me.syncedAt || 0) < SYNC_MS - 5000) return;
     await commit([{
-      update: { name: full('players/' + me.id), fields: enc(f).mapValue.fields }, updateMask: { fieldPaths: SYNC_KEYS },
+      update: { name: full('players/' + me.id), fields: C.fields(f) }, updateMask: { fieldPaths: SYNC_KEYS },
       currentDocument: { exists: true }, updateTransforms: stamp('players/' + me.id, 'lastSeen'),
     }]);
     Object.assign(me, f, { lastSeen: Date.now(), syncedAt: Date.now() }); lastSyncJson = json;
@@ -431,7 +351,7 @@ window.PuffyFriends = (() => {
     let pets = 0, petsSent = 0, lastPet = 0;
     const visitPath = () => 'players/' + p.id + '/visits/' + me.id;
     const writeVisit = () => ready().then(() => commit([{
-      update: { name: full(visitPath()), fields: enc({ name: me.name, em: me.em, pets }).mapValue.fields },
+      update: { name: full(visitPath()), fields: C.fields({ name: me.name, em: me.em, pets }) },
       updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
     }])).catch(() => {});
     writeVisit();
