@@ -1,0 +1,47 @@
+rules_version = '2';
+// Security rules for Puffy's friends feature (js/friends.js).
+// Paste this whole file into Firebase console → Firestore Database → Rules → Publish.
+// Every player signs in anonymously; a player document can only be changed by the device that created it,
+// except "pets", which any signed-in player can raise by exactly 1 (petting a friend's Puffy).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function validPlayer(d) {
+      return d.keys().hasOnly(['owner', 'name', 'nameLower', 'em', 'look', 'friends', 'pets', 'lastSeen'])
+        && d.owner == request.auth.uid
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 12 && d.nameLower == d.name.lower()
+        && d.em is string && d.em.size() <= 8
+        && d.look is map && d.look.size() <= 8
+        && d.friends is list && d.friends.size() <= 100
+        && d.pets is int
+        && d.lastSeen == request.time;
+    }
+    function ownsPlayer(id) {
+      return get(/databases/$(database)/documents/players/$(id)).data.owner == request.auth.uid;
+    }
+
+    match /players/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && id.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && validPlayer(request.resource.data) && request.resource.data.pets == 0;
+      allow update: if signedIn() && (
+        // the owner updates their own player (but cannot change the pets count)
+        (resource.data.owner == request.auth.uid && validPlayer(request.resource.data)
+          && request.resource.data.pets == resource.data.pets)
+        // anyone petting this player's Puffy: pets + 1 and nothing else
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pets'])
+          && request.resource.data.pets == resource.data.pets + 1)
+      );
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+
+      // visits/{visitorId}: written by the visitor, read by anyone signed in
+      match /visits/{visitorId} {
+        allow read: if signedIn();
+        allow write: if signedIn() && ownsPlayer(visitorId)
+          && request.resource.data.keys().hasOnly(['name', 'em', 'pets', 'at'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 12
+          && request.resource.data.pets is int && request.resource.data.at == request.time;
+      }
+    }
+  }
+}

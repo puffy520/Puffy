@@ -1,1 +1,38 @@
-# Puffy
+# Puffy 🐩
+
+一個療癒的養狗小遊戲：陪灰色玩具貴賓 Puffy 吃飯、玩耍、散步、洗澡、換衣服，還能加好友去朋友家玩。
+
+網址：GitHub Pages 開啟後就是 `https://<帳號>.github.io/puffy/`
+
+## 檔案說明
+
+| 檔案 | 內容 |
+|---|---|
+| `index.html` | 畫面骨架（按鈕、房間、彈出視窗） |
+| `css/style.css` | 遊戲外觀（顏色、版面、動畫） |
+| `css/friends.css` | 好友列表和拜訪畫面的外觀 |
+| `js/puffy-art.js` | Puffy 的 SVG 畫法和衣服 |
+| `js/talk.js` | Puffy 的內建聊天（不用 AI，離線也能聊） |
+| `js/game.js` | 遊戲主體：數值、餵食、散步、洗澡、商店、任務、禮物 |
+| `js/friends.js` | 好友功能：用名字或 ID 加好友、在線狀態、拜訪好友家 |
+| `js/login.js` | 開場選玩家、匯出／匯入進度 |
+| `js/firebase-config.js` | Firebase 專案設定（apiKey、projectId） |
+| `firestore.rules` | Firebase 資料庫的安全規則 |
+| `icon.png` | 網站圖示 |
+
+## 修改時要注意
+
+- 每位玩家的進度存在自己瀏覽器的 localStorage，不在伺服器上。
+- **好友功能的安全規則**：`js/friends.js` 存進資料庫的欄位，必須和 `firestore.rules` 允許的欄位一致，不然存檔會失敗。改了其中一個，就要一起改另一個，再把 `firestore.rules` 的內容貼到 Firebase 主控台 → Firestore Database → 規則 → 發布。
+- 不要放任何密碼或私人資料到這個倉庫，它是公開的。`firebase-config.js` 裡的 apiKey 本來就是公開的，安全是靠 `firestore.rules` 保護。
+- 推送到 `main` 後，大約 1～2 分鐘網址就會更新。
+
+## 本機測試
+
+用任何靜態伺服器打開資料夾即可，例如：
+
+```
+python3 -m http.server 8000
+```
+
+然後打開 http://localhost:8000/ 。
