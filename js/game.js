@@ -1295,13 +1295,18 @@ function startGame(PROFILE) {
     if (S.tasks && S.tasks.day !== today()) { tasksToday(); updateTaskBadge(); }
   }
   updateClock(); setInterval(updateClock, 15000);
-  // wall clock sits level with the middle of the window; a wall picture (if any) hangs just under the clock
+  // wall clock sits level with the middle of the window; a wall picture (if any) hangs beside Puffy's portrait,
+  // same size and top edge, just to its left
   function placeClock() {
-    const ck = $('clock'), win = document.querySelector('.room .window'), art = $('wallArt');
+    const ck = $('clock'), win = document.querySelector('.room .window'), art = $('wallArt'), fr = document.querySelector('#scene .room .frame');
     if (!win || !win.offsetHeight || !ck.offsetHeight) return;
     const top = Math.round(win.offsetTop + win.offsetHeight / 2 - ck.offsetHeight / 2);
     ck.style.top = top + 'px';
-    if (art) art.style.top = (top + ck.offsetHeight + 10) + 'px';
+    if (art && fr && fr.offsetWidth) {
+      art.style.width = fr.offsetWidth + 'px'; art.style.height = fr.offsetHeight + 'px';
+      art.style.top = fr.offsetTop + 'px';
+      art.style.left = Math.round(fr.offsetLeft - fr.offsetWidth - fr.offsetWidth * 0.18) + 'px';
+    }
   }
   placeClock(); requestAnimationFrame(placeClock); setTimeout(placeClock, 400);
   window.addEventListener('resize', placeClock);
