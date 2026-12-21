@@ -467,3 +467,4 @@ body.night .clock { filter: brightness(.5) saturate(.7); }
 .plink { border: 0; background: none; font: inherit; font-size: 13px; color: #b0607a; text-decoration: underline; margin-top: 6px; }
 .paddform input[type=password] { margin-top: 8px; }
 .pselect { width: 100%; border: 2px solid #f1d6a4; border-radius: 14px; padding: 9px 10px; font: inherit; background: #fff; margin-bottom: 8px; }
+.pmore { display: block; margin: 4px auto 0; }

@@ -14,7 +14,7 @@
     zh: { title: '誰要陪 Puffy 玩？', sub: '每位玩家都有自己的 Puffy、設定和紀錄', add: '＋ 新增玩家', name: '你的名字', ok: '開始玩', cancel: '取消',
       cloud: '用我的 Claude 帳號', cloudSub: '紀錄存在帳號裡，換裝置也能接著玩', cloudLoading: '正在讀取雲端紀錄…', cloudFail: '雲端紀錄讀取失敗，請稍後再試，或先用本機玩家', local: '這台裝置的玩家',
       moveOut: '📤 匯出進度', moveIn: '📥 匯入進度', moveOutTip: '把下面整段代碼複製起來，到新網址按「匯入進度」貼上：', moveInTip: '把匯出的代碼貼在這裡：', copy: '複製', copied: '已複製 ✓', importOk: '匯入了 {n} 位玩家 🎉', importBad: '代碼不對，請確認整段都有複製到', moveNone: '這台裝置還沒有玩家可以匯出', close: '關閉',
-      acctTitle: 'Puffy 帳號', acctSub: '進度自動存到雲端，換手機也能接著玩', login: '🔑 登入', signup: '✨ 註冊帳號', logoutA: '登出',
+      noAcct: '不註冊，直接玩 ▸', acctTitle: 'Puffy 帳號', acctSub: '進度自動存到雲端，換手機也能接著玩', login: '🔑 登入', signup: '✨ 註冊帳號', logoutA: '登出',
       loginId: '帳號名稱或 Email', password: '密碼（至少 6 個字）', signupGo: '註冊並開始玩', loginGo: '登入',
       carry: '把哪位玩家的進度帶進帳號？', carryNone: '不帶，從新開始', acctLoading: '正在讀取帳號進度…', acctFail: '讀不到帳號進度，請確認網路後再試',
       eExists: '這個帳號名稱已經有人用了', eWrong: '帳號或密碼不對', eWeak: '密碼至少要 6 個字', eBadName: '帳號名稱請用 3～20 個英文字母或數字', eOff: '帳號功能還沒開通', eMany: '試太多次了，請稍後再試', eNet: '連不上伺服器，請確認網路',
@@ -23,7 +23,7 @@
     en: { title: "Who's playing with Puffy?", sub: 'Each player has their own Puffy, settings and records', add: '+ New player', name: 'Your name', ok: 'Play', cancel: 'Cancel',
       cloud: 'Use my Claude account', cloudSub: 'Saved to your account, continue on any device', cloudLoading: 'Loading your saved game…', cloudFail: "Couldn't load your cloud save. Try again later, or play as a local player", local: 'Players on this device',
       moveOut: '📤 Export progress', moveIn: '📥 Import progress', moveOutTip: 'Copy this whole code, then on the new site tap "Import progress" and paste it:', moveInTip: 'Paste the exported code here:', copy: 'Copy', copied: 'Copied ✓', importOk: 'Imported {n} players 🎉', importBad: "That code doesn't work. Make sure you copied all of it", moveNone: 'No players on this device to export', close: 'Close',
-      acctTitle: 'Puffy account', acctSub: 'Progress saves to the cloud, so you can carry on from any phone', login: '🔑 Log in', signup: '✨ Sign up', logoutA: 'Log out',
+      noAcct: 'Play without an account ▸', acctTitle: 'Puffy account', acctSub: 'Progress saves to the cloud, so you can carry on from any phone', login: '🔑 Log in', signup: '✨ Sign up', logoutA: 'Log out',
       loginId: 'Account name or email', password: 'Password (6+ characters)', signupGo: 'Sign up and play', loginGo: 'Log in',
       carry: "Bring which player's progress into the account?", carryNone: 'None, start fresh', acctLoading: 'Loading your account…', acctFail: "Couldn't load your account. Check your connection and try again",
       eExists: 'That account name is taken', eWrong: 'Wrong account name or password', eWeak: 'Password needs at least 6 characters', eBadName: 'Use 3-20 letters or numbers for the account name', eOff: 'Accounts are not switched on yet', eMany: 'Too many tries. Please wait a bit', eNet: "Can't reach the server. Check your connection",
@@ -275,6 +275,19 @@
         () => showForm({ title: t('edit'), name: nick || '', noEmoji: true, onSave: (n) => { ls.set('puffy-cloudnick:' + c.uid, n); render(); } })));
     });
     const list = $('plist'); list.innerHTML = '';
+    // with Puffy accounts on, players on this device fold into one small link (unless some already exist)
+    const mvRow = () => {
+      const mv = document.createElement('div'); mv.className = 'pmove';
+      const ex = document.createElement('button'); ex.type = 'button'; ex.textContent = t('moveOut'); ex.addEventListener('click', showExport);
+      const im = document.createElement('button'); im.type = 'button'; im.textContent = t('moveIn'); im.addEventListener('click', showImport);
+      if (prof.list.length) mv.appendChild(ex);
+      mv.appendChild(im); return mv;
+    };
+    if (acctOn && !prof.list.length && !localOpen) {
+      const more = document.createElement('button'); more.type = 'button'; more.className = 'plink pmore'; more.textContent = t('noAcct');
+      more.addEventListener('click', () => { localOpen = true; render(); });
+      list.appendChild(more); list.appendChild(mvRow()); return;
+    }
     const h = document.createElement('h3'); h.textContent = t('local'); list.appendChild(h);
     if (!prof.list.length) { const p = document.createElement('p'); p.className = 'pempty'; p.textContent = t('empty'); list.appendChild(p); }
     for (const p of prof.list) {
@@ -290,11 +303,9 @@
     const add = document.createElement('button'); add.className = 'padd'; add.type = 'button'; add.textContent = t('add');
     add.addEventListener('click', showAdd); list.appendChild(add);
     // moving progress to another site or device: export / import a code
-    const mv = document.createElement('div'); mv.className = 'pmove';
-    const ex = document.createElement('button'); ex.type = 'button'; ex.textContent = t('moveOut'); ex.addEventListener('click', showExport);
-    const im = document.createElement('button'); im.type = 'button'; im.textContent = t('moveIn'); im.addEventListener('click', showImport);
-    mv.appendChild(ex); mv.appendChild(im); list.appendChild(mv);
+    list.appendChild(mvRow());
   }
+  let localOpen = false;
   // ----- export / import (a code with every local player's name, emoji and save, chat history left out) -----
   const b64 = { enc: (str) => btoa(unescape(encodeURIComponent(str))), dec: (b) => decodeURIComponent(escape(atob(b))) };
   function moveForm(tip, text, onOk, okLabel) {
