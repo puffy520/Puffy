@@ -468,3 +468,89 @@ body.night .clock { filter: brightness(.5) saturate(.7); }
 .paddform input[type=password] { margin-top: 8px; }
 .pselect { width: 100%; border: 2px solid #f1d6a4; border-radius: 14px; padding: 9px 10px; font: inherit; background: #fff; margin-bottom: 8px; }
 .pmore { display: block; margin: 4px auto 0; }
+/* ---------- Japanese cream storybook palette ---------- */
+:root { --cream-ink:#665447; --cream-berry:#b8797d; --cream-wood:#b99872; --cream-line:#e5d6bf; }
+html { background: #f3ecdf; }
+body { color: var(--cream-ink); }
+body::before { background:
+  radial-gradient(ellipse 85% 26% at 15% 100%,#e6dbc0 60%,transparent 61%),
+  radial-gradient(ellipse 85% 24% at 90% 100%,#d7d0b7 60%,transparent 61%),
+  radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.82),transparent 32%),
+  linear-gradient(155deg,#eee7d9,#f8f0e3 52%,#dedac9); }
+.name { color:#ad7376; background:linear-gradient(145deg,#fffdf8,#f4eadd); border-color:#e6d4bc; box-shadow:0 3px 0 rgba(132,104,76,.18),inset 0 1px #fff; }
+.name small { color:#a18d7b; }
+.pill.coins { background:linear-gradient(145deg,#9b866c,#786b59); box-shadow:inset 0 0 0 2px rgba(255,250,236,.65),0 3px 6px rgba(75,60,43,.16); }
+.pill.coins .plus { background:#b7a17e; box-shadow:inset 0 -2px 0 #897557; }
+.iconbtn { background:linear-gradient(145deg,#fffdf8,#efe0c7); border:2px solid #fffaf0; box-shadow:0 2px 0 #cfb996,0 4px 8px rgba(82,66,48,.12); color:#77634f; }
+.scene { border-radius:27px; box-shadow:0 0 0 4px #fffaf0,0 0 0 7px #ddc9a8,0 8px 20px rgba(80,63,44,.19); }
+.room { background:linear-gradient(#f3e9d9 0 54%,#c5aa83 54% 100%); }
+.room .wallpaper { background-color:#f3e9d9; background-image:radial-gradient(rgba(178,151,117,.13) 1px,transparent 1.7px),radial-gradient(rgba(255,255,255,.62) 1px,transparent 1.8px); background-size:28px 28px; background-position:0 0,14px 14px; }
+.room .window { background:linear-gradient(#b8c7c3,#e2ded0); border-color:#fffaf0; box-shadow:0 0 0 3px #d9c4a3,0 4px 8px rgba(75,61,44,.14); }
+.room .window::before,.room .window::after { background:#fff9ed; }
+.room .rug { background:#c39490; box-shadow:inset 0 0 0 8px #f5ead9,inset 0 0 0 14px #aab69a,0 4px 8px rgba(82,61,41,.13); }
+.room .bed { background:#c5a7a0; box-shadow:inset 0 -9px 0 #a98480,inset 0 7px 0 #fffaf0,0 4px 8px rgba(82,61,41,.14); }
+.tree,.stocking,.gifts { filter:drop-shadow(0 3px 3px rgba(88,69,46,.17)); }
+.gifts .g1 { background:#c9b99b; }
+.gifts .g2 { background:#c78d8d; }
+.gifts .g3 { background:#ddc78c; }
+.actions { gap:3px; }
+.act .ring { box-shadow:0 0 0 2px #fffaf0,0 4px 9px rgba(88,70,48,.2); }
+.act .e,.sbtn span,.vact span { background:radial-gradient(circle at 34% 25%,#fffefa,#f5e8d3 66%,#e5ceb0); box-shadow:inset 0 0 0 2px #fffdf7,inset 0 -3px 0 rgba(169,135,94,.18),0 2px 3px rgba(75,60,43,.1); }
+.act .t,.sbtn b { color:#fffaf0; text-shadow:0 1px 2px rgba(66,56,45,.7),1px 0 #796a57,-1px 0 #796a57,0 1px #796a57,0 -1px #796a57; }
+.sidebtns { background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 2px,transparent 2px 9px),repeating-linear-gradient(90deg,#947b5f 0 2px,#ad9271 2px 26px,#9b8265 26px 28px,#b69a78 28px 52px); box-shadow:inset 0 4px 0 #d1b894,inset 0 -3px 0 #766047,0 -3px 9px rgba(55,48,38,.16); }
+.sbtn span { border-color:#fff9ea; box-shadow:0 0 0 2px #a78a66,0 4px 8px rgba(60,51,41,.18); }
+.sbtn.big span { background:radial-gradient(circle at 35% 25%,#fffdf6,#d9dfc7 62%,#b2bd9a); box-shadow:0 0 0 3px #d1b890,0 0 12px rgba(255,245,220,.8),0 5px 9px rgba(0,0,0,.2); }
+.card { background:linear-gradient(145deg,#fffdf8,#f7efe2); border:2px solid #e5d6bf; box-shadow:0 7px 0 #c9b18c,0 16px 32px rgba(66,53,40,.18),inset 0 1px #fff; }
+.card h2 { color:#ad7376; }
+.card button { background:linear-gradient(#fff9ee,#f1e3cf); color:#6f5a47; box-shadow:inset 0 1px #fff; }
+.card button.primary,.donebtn { background:linear-gradient(#cf9995,#b8787a); color:#fffdf8; box-shadow:0 3px 0 #986568,inset 0 1px rgba(255,255,255,.4); }
+.tray,.toast,.speech { background:linear-gradient(145deg,#fffdf8,#f7efe2); box-shadow:0 4px 0 #c9b18c,0 8px 18px rgba(66,53,40,.15); }
+.tray button { background:#f4eadb; }
+.sheet { background:linear-gradient(#fffdf8,#f5eddf); box-shadow:0 -7px 26px rgba(66,53,40,.18); }
+.sheethead { border-color:#eadfce; }
+.witem { background:#f4ebdd; }
+.witem.on { background:#f4e0dd; box-shadow:inset 0 0 0 3px #bd8584; }
+.puffy { filter:drop-shadow(0 4px 3px rgba(65,55,47,.12)); }
+.room { background-color:#d2bc99; background-image:linear-gradient(to bottom,transparent 0 54%,rgba(255,255,255,.08) 54% 100%),repeating-linear-gradient(0deg,rgba(121,88,57,.07) 0 2px,transparent 2px 18px),linear-gradient(145deg,#d4c09e,#bda27c); background-repeat:no-repeat; background-position:center; }
+.room .wallpaper:not([class*="wp-"]) { background-color:#f3e9d9; background-image:radial-gradient(rgba(178,151,117,.13) 1px,transparent 1.7px),radial-gradient(rgba(255,255,255,.62) 1px,transparent 1.8px),linear-gradient(145deg,#f5ecdf,#ece0cf); background-repeat:repeat,repeat,no-repeat; background-position:0 0,14px 14px,center; background-size:28px 28px,28px 28px,cover; opacity:1; }
+body::before { background-image:radial-gradient(rgba(166,144,115,.07) 1px,transparent 1.6px),radial-gradient(ellipse 85% 26% at 15% 100%,#e6dbc0 60%,transparent 61%),radial-gradient(ellipse 85% 24% at 90% 100%,#d7d0b7 60%,transparent 61%),linear-gradient(155deg,#eee7d9,#f8f0e3 52%,#dedac9); background-repeat:repeat,no-repeat,no-repeat,no-repeat; background-size:22px 22px,auto,auto,auto; }
+body.night .room { filter:brightness(.66) saturate(.72); }
+body.night .room .window { filter:brightness(.88); }
+body.night .scene { box-shadow:0 0 0 4px #eee3d0,0 0 0 7px #9f8b70,0 8px 20px rgba(39,34,29,.28); }
+@media (max-width:360px) {
+  .act .ring { width:52px;height:52px; }
+  .sbtn span { width:46px;height:46px; }
+  .sbtn.big span { width:62px;height:62px; }
+}
+.vacts { display: flex; justify-content: center; gap: 14px; padding: 12px 8px 4px; }
+.vact { border: 0; background: none; display: flex; flex-direction: column; align-items: center; font: inherit; }
+.vact span { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; font-size: 28px; background: radial-gradient(circle at 40% 30%, #fffdf3, #ffe8c6 64%, #f1c588); border: 3px solid #fff4dc; box-shadow: 0 0 0 2px #c79457, 0 4px 6px rgba(0,0,0,.22); }
+.vact b { margin-top: 4px; font-size: 13px; color: #7a4b2c; }
+.vact:active span { transform: scale(.92); }
+
+/* Cream and tea colors continue through friend cards and visits. */
+.card.friends { background:linear-gradient(145deg,#fffdf8,#f7efe2); border-color:#e5d6bf; box-shadow:0 7px 0 #c9b18c,0 16px 32px rgba(66,53,40,.18),inset 0 1px #fff; }
+.fmyid .fid { color:#ad7376; }
+.fmyid .fcopy { background:linear-gradient(#fff6e6,#edddc2); color:#705b48; }
+.fsearch input { border-color:#e0cfb4; background:#fffdf8; box-shadow:inset 0 2px 4px rgba(97,76,52,.05); }
+.fsearch button { background:linear-gradient(#f4e3c6,#dfc49a); color:#6f5a47; box-shadow:0 2px 0 #c4a879; }
+.frow { background:linear-gradient(120deg,#fffdf8,#f7efe2); border-color:#e5d6bf; box-shadow:0 3px 7px rgba(85,67,45,.07),inset 0 1px #fff; }
+.fav { background:radial-gradient(circle at 38% 28%,#fff,#efe2cd); box-shadow:0 0 0 3px #d8c29e,0 3px 6px rgba(76,59,36,.12); }
+.fav.on { box-shadow:0 0 0 3px #9eae8a,0 3px 6px rgba(76,59,36,.12); }
+.finfo b { color:#755b45; }
+.finfo .fsub,.fempty,.fself { color:#968571; }
+.fst { background:#eee8de; color:#827461; }
+.fst.on { background:#e5ebdc; color:#687c5c; }
+.fvisit { background:linear-gradient(#a8b99a,#829a78); box-shadow:0 3px 0 #647a5e; }
+.fadd { background:linear-gradient(#f0d79c,#ddbf7e); color:#6e5936; box-shadow:0 3px 0 #b5965d; }
+.frm { background:#eee8de; color:#817260; }
+.frm.sure { background:#f1deda; color:#a66f72; }
+.visit { background:linear-gradient(#e7e4d7,#f1e8d8); }
+.vback,.vtitle { background:linear-gradient(145deg,#fffdf8,#f4ead9); box-shadow:0 4px 0 #c9b18c,0 5px 10px rgba(62,49,35,.1); }
+.vback { color:#705b48; }
+.vtitle b { color:#755b45; }
+.vtitle small { color:#ad7376; }
+.vsay { background:#fffdf8; color:#705b48; box-shadow:0 4px 0 #c9b18c,0 7px 14px rgba(62,49,35,.14); }
+.vact span { background:radial-gradient(circle at 34% 25%,#fffefa,#f5e8d3 66%,#e5ceb0); border-color:#fff9ee; box-shadow:0 0 0 2px #ae9270,0 5px 9px rgba(56,47,35,.16); }
+.vact b { color:#705b48; }
+.shopmsg { color:#a66f72; }
