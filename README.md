@@ -17,6 +17,7 @@
 | `js/cloud.js` | 登入（Puffy 帳號、匿名）和資料庫存取，帳號進度存到雲端 |
 | `js/friends.js` | 好友功能：用名字或 ID 加好友、在線狀態、拜訪好友家 |
 | `js/login.js` | 開場畫面：Puffy 帳號註冊／登入、本機玩家、匯出／匯入進度 |
+| `privacy.html` | 隱私說明（中英文）；改了會存的資料，這頁也要一起改 |
 | `js/firebase-config.js` | Firebase 專案設定（apiKey、projectId） |
 | `firestore.rules` | Firebase 資料庫的安全規則 |
 | `icon.png` | 網站圖示 |

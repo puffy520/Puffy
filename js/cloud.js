@@ -186,8 +186,40 @@ window.PuffyCloud = (() => {
     return tr && tr[0] ? Date.parse(tr[0].timestampValue) : Date.now();
   }
 
+  // ------------------------------------------------------------ deleting ----
+  // Everything the signed-in user has in players/: their player, the visits they received, and the visits they
+  // left with the players in `known` (IDs). A visit left with anyone else can only be removed by that player.
+  // With onlyId, just that player (local players on one device share a sign-in).
+  async function deletePlayers(known, onlyId) {
+    const all = await query('', { from: [{ collectionId: 'players' }], where: { fieldFilter: { field: { fieldPath: 'owner' }, op: 'EQUAL', value: enc(sessions[mode].uid) } }, limit: 50 });
+    const drop = (path) => commit([{ delete: full(path) }]);
+    for (const p of all.filter((x) => !onlyId || x.id === onlyId)) {
+      const ids = new Set([...(p.friends || []), ...(known || [])]);
+      for (;;) {
+        const got = await query('players/' + p.id, { from: [{ collectionId: 'visits' }], limit: 100 });
+        for (const v of got) { ids.add(v.id); await drop('players/' + p.id + '/visits/' + v.id); }
+        if (got.length < 100) break;
+      }
+      await Promise.all([...ids].filter((id) => /^[A-HJ-NP-Z2-9]{6}$/.test(id)).map((id) => drop('players/' + id + '/visits/' + p.id).catch(() => {})));
+      await drop('players/' + p.id);
+    }
+  }
+  // Firebase only deletes an account that signed in moments ago, so the password is asked again first.
+  async function checkPassword(password) {
+    const { uid, email } = sessions.account;
+    const j = await post(AUTH + '/accounts:signInWithPassword?key=' + CFG.apiKey, { email, password, returnSecureToken: true });
+    if (j.localId !== uid) throw new Error('SIGNED_OUT');
+    keep('account', j, email); mode = 'account';
+  }
+  async function deleteAccount(known) {
+    await deletePlayers(known);
+    await commit([{ delete: full('saves/' + sessions.account.uid) }]);
+    await post(AUTH + '/accounts:delete?key=' + CFG.apiKey, { idToken: await token('account') });
+    signOut();
+  }
+
   return {
-    enabled, ls,
+    enabled, ls, deletePlayers, checkPassword, deleteAccount,
     get mode() { return mode; }, useAccount(on) { mode = on && sessions.account ? 'account' : 'anon'; },
     get account() { return sessions.account ? { uid: sessions.account.uid, email: sessions.account.email, login: displayLogin(sessions.account.email), byName: isName(sessions.account.email) } : null; },
     uid() { const s = sessions[mode]; return s && s.uid; },

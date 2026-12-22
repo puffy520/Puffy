@@ -19,7 +19,7 @@
       carry: '把哪位玩家的進度帶進帳號？', carryNone: '不帶，從新開始', acctLoading: '正在讀取帳號進度…', acctFail: '讀不到帳號進度，請確認網路後再試',
       eExists: '這個帳號名稱已經有人用了', eWrong: '帳號或密碼不對', eWeak: '密碼至少要 6 個字', eBadName: '帳號名稱請用 3～20 個英文字母或數字', eOff: '帳號功能還沒開通', eMany: '試太多次了，請稍後再試', eNet: '連不上伺服器，請確認網路',
       forgot: '忘記密碼？', forgotSent: '重設密碼的信寄到 {e} 了', forgotName: '用帳號名稱註冊的帳號沒辦法自己重設密碼，請找管理員幫忙', acctSyncNote: '同一個帳號同時在兩台裝置玩，以最後存的為準',
-      delQ: '要刪除玩家「{n}」和他的所有紀錄嗎？', edit: '改名字和圖示', save: '儲存', del: '刪除', empty: '還沒有玩家，先新增一位吧！', me: '我' },
+      delQ: '要刪除玩家「{n}」和他的所有紀錄嗎？', delFail: '現在連不上伺服器，資料還沒刪完，請稍後再試一次', privacy: '隱私說明', privacyOk: '註冊就代表你看過並同意', privacyKid: '未滿 13 歲請先問過爸媽', edit: '改名字和圖示', save: '儲存', del: '刪除', empty: '還沒有玩家，先新增一位吧！', me: '我' },
     en: { title: "Who's playing with Puffy?", sub: 'Each player has their own Puffy, settings and records', add: '+ New player', name: 'Your name', ok: 'Play', cancel: 'Cancel',
       cloud: 'Use my Claude account', cloudSub: 'Saved to your account, continue on any device', cloudLoading: 'Loading your saved game…', cloudFail: "Couldn't load your cloud save. Try again later, or play as a local player", local: 'Players on this device',
       moveOut: '📤 Export progress', moveIn: '📥 Import progress', moveOutTip: 'Copy this whole code, then on the new site tap "Import progress" and paste it:', moveInTip: 'Paste the exported code here:', copy: 'Copy', copied: 'Copied ✓', importOk: 'Imported {n} players 🎉', importBad: "That code doesn't work. Make sure you copied all of it", moveNone: 'No players on this device to export', close: 'Close',
@@ -28,7 +28,7 @@
       carry: "Bring which player's progress into the account?", carryNone: 'None, start fresh', acctLoading: 'Loading your account…', acctFail: "Couldn't load your account. Check your connection and try again",
       eExists: 'That account name is taken', eWrong: 'Wrong account name or password', eWeak: 'Password needs at least 6 characters', eBadName: 'Use 3-20 letters or numbers for the account name', eOff: 'Accounts are not switched on yet', eMany: 'Too many tries. Please wait a bit', eNet: "Can't reach the server. Check your connection",
       forgot: 'Forgot password?', forgotSent: 'A reset email was sent to {e}', forgotName: 'Accounts made with a name (no email) cannot reset the password themselves. Ask the admin for help', acctSyncNote: 'Playing one account on two devices at once: the last save wins',
-      delQ: 'Delete player "{n}" and all their records?', edit: 'Change name and icon', save: 'Save', del: 'Delete', empty: 'No players yet. Add one first!', me: 'Me' },
+      delQ: 'Delete player "{n}" and all their records?', delFail: "Can't reach the server, so not everything was deleted. Please try again later", privacy: 'Privacy', privacyOk: 'By signing up you agree to our', privacyKid: 'Under 13? Ask a parent first', edit: 'Change name and icon', save: 'Save', del: 'Delete', empty: 'No players yet. Add one first!', me: 'Me' },
   };
   const t = (k) => L[lang][k];
   const EMO = ['🐾', '🐶', '🦴', '🎀', '⭐', '🌸', '🎄', '🧸'];
@@ -152,6 +152,13 @@
         plan();
       },
       flush, logout,
+      // deletes the account and its online data for good; rejects with a message to show the player
+      async deleteAccount(password, known) {
+        try { await C.checkPassword(password); } catch (e) { throw new Error(authError(e)); }
+        stopped = true; clearTimeout(timer);
+        try { if (writing) await writing; await C.deleteAccount(known); } catch (e) { stopped = false; throw new Error(t('delFail')); }
+        ls.del(BACKUP); ss.del('puffy-cur');
+      },
     };
     // another device saved after us: reload to pick up its progress (game.js saves when the page is hidden, so
     // the only thing left unsaved here is Puffy's stats, unless saving failed)
@@ -204,6 +211,10 @@
     }
     cr.appendChild(wrap);
   }
+  function privacyLink() {
+    const a = document.createElement('a'); a.className = 'plink'; a.href = 'privacy.html?lang=' + lang; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t('privacy');
+    return a;
+  }
   function accountForm(isNew) {
     const list = $('plist'); list.innerHTML = ''; $('cloudRow').innerHTML = ''; $('loginMsg').textContent = '';
     const f = document.createElement('form'); f.className = 'paddform';
@@ -218,6 +229,10 @@
       for (const p of prof.list) { const o = document.createElement('option'); o.value = p.id; o.textContent = p.em + ' ' + p.name; carry.appendChild(o); }
       if (prof.list.length === 1) carry.value = prof.list[0].id;
       f.appendChild(carry);
+    }
+    if (isNew) {
+      const pr = document.createElement('p'); pr.className = 'pnote'; pr.appendChild(document.createTextNode(t('privacyOk') + ' '));
+      pr.appendChild(privacyLink()); pr.appendChild(document.createTextNode(lang === 'zh' ? '。' + t('privacyKid') + '。' : '. ' + t('privacyKid') + '.')); f.appendChild(pr);
     }
     const err = document.createElement('p'); err.className = 'loginmsg'; f.appendChild(err);
     const row = document.createElement('div'); row.className = 'prow2';
@@ -296,6 +311,7 @@
   function render() {
     $('loginTitle').textContent = t('title'); $('loginSub').textContent = t('sub');
     $('loginLang').textContent = lang === 'zh' ? 'EN' : '中';
+    $('loginPrivacy').replaceChildren(privacyLink());
     const cr = $('cloudRow'); cr.innerHTML = '';
     if (acctOn) accountRow(cr);
     getCloud().then((c) => {
@@ -387,7 +403,18 @@
     const row = document.createElement('div'); row.className = 'prow2';
     const no = document.createElement('button'); no.type = 'button'; no.textContent = t('cancel'); no.addEventListener('click', render);
     const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'primary'; yes.textContent = t('del');
-    yes.addEventListener('click', () => { prof.list = prof.list.filter((x) => x.id !== p.id); ls.set(PKEY, prof); ls.del(SAVE + ':' + p.id); render(); });
+    yes.addEventListener('click', async () => {
+      // the friends feature may have put this player online too (js/friends.js)
+      const KEY = 'puffy-online:' + p.id, on = ls.get(KEY);
+      if (acctOn && on && on.id) {
+        yes.disabled = true; $('loginMsg').textContent = t('acctLoading');
+        const d = ls.get(SAVE + ':' + p.id);
+        try { C.useAccount(false); await C.token(); if (C.uid() === on.uid) await C.deletePlayers((d && d.visitLog && d.visitLog.ids) || [], on.id); }
+        catch (e) { $('loginMsg').textContent = t('delFail'); yes.disabled = false; return; }
+        $('loginMsg').textContent = '';
+      }
+      prof.list = prof.list.filter((x) => x.id !== p.id); ls.set(PKEY, prof); ls.del(SAVE + ':' + p.id); ls.del(KEY); render();
+    });
     row.appendChild(no); row.appendChild(yes); list.appendChild(row);
   }
   function showAdd() {
