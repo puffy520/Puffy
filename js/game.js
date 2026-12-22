@@ -811,30 +811,36 @@ function startGame(PROFILE) {
 
   // ---------- dog houses ----------
   function houseSvg(id) {
+    // the PUFFY name plate every house wears: x/y = top-left, c = text colour, b = border colour
+    const plate = (x, y, c, b) => `<rect x="${x}" y="${y}" width="38" height="13" rx="3" fill="#fff"${b ? ` stroke="${b}" stroke-width="1.5"` : ''}/><text x="${x + 19}" y="${y + 10}" text-anchor="middle" font-size="9" font-weight="900" fill="${c}" font-family="sans-serif">PUFFY</text>`;
     const H = {
       tent: '<path d="M8 98 L70 6 L132 98 Z" fill="#fff3dc" stroke="#e9cfa0" stroke-width="3" stroke-linejoin="round"/>'
         + '<path d="M36 98 L70 6 M104 98 L70 6" stroke="#f2b6c4" stroke-width="7"/>'
         + '<path d="M50 98 L70 46 L90 98 Z" fill="#7a5244"/><path d="M58 98 Q70 84 82 98 Z" fill="#8fc6ff"/>'
         + '<path d="M62 14 L54 0 M78 14 L86 0" stroke="#a8754d" stroke-width="4" stroke-linecap="round"/>'
-        + '<path d="M26 70 L114 70" stroke="#e0607e" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round"/>',
+        + '<path d="M26 70 L114 70" stroke="#e0607e" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round"/>'
+        + plate(51, 52, '#e0607e', '#f2b6c4'),
       wood: '<rect x="20" y="44" width="100" height="54" fill="#c98a55"/>'
         + '<path d="M20 62 H120 M20 80 H120" stroke="#a8703f" stroke-width="2"/>'
         + '<path d="M6 52 L70 6 L134 52 Z" fill="#d94a4a" stroke="#a83535" stroke-width="4" stroke-linejoin="round"/>'
         + '<path d="M50 98 V72 Q70 50 90 72 V98 Z" fill="#4e3326"/><path d="M54 98 Q70 86 86 98 Z" fill="#8fc6ff"/>'
-        + '<rect x="51" y="26" width="38" height="13" rx="3" fill="#fff"/><text x="70" y="36" text-anchor="middle" font-size="9" font-weight="900" fill="#d94a4a" font-family="sans-serif">PUFFY</text>',
+        + plate(51, 26, '#d94a4a'),
       igloo: '<path d="M6 98 Q6 16 70 14 Q134 16 134 98 Z" fill="#f4f9ff" stroke="#cfe3f5" stroke-width="3"/>'
         + '<path d="M10 74 H130 M16 52 H124 M32 32 H108 M44 52 V74 M96 52 V74 M70 32 V52 M60 14 V32 M84 74 V98 M28 74 V98 M112 74 V98" stroke="#d6e7f6" stroke-width="2.5" fill="none"/>'
         + '<path d="M44 98 V76 Q70 50 96 76 V98 Z" fill="#e6f1fb" stroke="#cfe3f5" stroke-width="3"/>'
-        + '<path d="M54 98 V82 Q70 66 86 82 V98 Z" fill="#4f6d93"/><path d="M58 98 Q70 88 82 98 Z" fill="#e45b5b"/>',
+        + '<path d="M54 98 V82 Q70 66 86 82 V98 Z" fill="#4f6d93"/><path d="M58 98 Q70 88 82 98 Z" fill="#e45b5b"/>'
+        + plate(51, 36, '#4f6d93', '#cfe3f5'),
       castle: '<rect x="24" y="40" width="92" height="58" fill="#ffc4d8"/>'
         + '<rect x="6" y="30" width="28" height="68" fill="#ffb0c8"/><rect x="106" y="30" width="28" height="68" fill="#ffb0c8"/>'
         + '<path d="M24 40 V32 H34 V40 H46 V32 H58 V40 H70 V32 H82 V40 H94 V32 H106 V40" fill="#ffc4d8"/>'
         + '<path d="M2 32 L20 2 L38 32 Z M102 32 L120 2 L138 32 Z" fill="#e0607e"/>'
         + '<path d="M20 2 V-8 L30 -4 L20 0 M120 2 V-8 L130 -4 L120 0" stroke="#e0607e" stroke-width="2" fill="#ffd34d"/>'
         + '<path d="M52 98 V70 Q70 50 88 70 V98 Z" fill="#8a4a62"/><path d="M56 98 Q70 86 84 98 Z" fill="#8fc6ff"/>'
-        + '<path d="M70 58 C62 50 56 56 62 62 L70 68 L78 62 C84 56 78 50 70 58 Z" fill="#ffd34d" transform="translate(0 -14) scale(1)"/>'
+        + '<path d="M70 58 C62 50 56 56 62 62 L70 68 L78 62 C84 56 78 50 70 58 Z" fill="#ffd34d" transform="translate(70 77) scale(.7) translate(-70 -59)"/>'
+        + plate(51, 42, '#e0607e', '#e0607e') + ''
         + '<circle cx="20" cy="56" r="5" fill="#fff"/><circle cx="120" cy="56" r="5" fill="#fff"/>',
-      cushion: '<ellipse cx="70" cy="80" rx="62" ry="18" fill="#6aaeee"/><ellipse cx="70" cy="74" rx="56" ry="14" fill="#8fc6ff"/>',
+      cushion: '<ellipse cx="70" cy="80" rx="62" ry="18" fill="#6aaeee"/><ellipse cx="70" cy="74" rx="56" ry="14" fill="#8fc6ff"/>'
+        + plate(51, 79, '#3f7fc4', '#6aaeee'),
     };
     return '<svg viewBox="-4 -10 148 112" preserveAspectRatio="xMidYMax meet">' + (H[id] || '') + '</svg>';
   }
