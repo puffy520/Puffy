@@ -25,7 +25,7 @@ window.PuffyFriends = (() => {
   const enabled = !!(C && C.enabled);
   const ID_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I, O, 0, 1
   const ID_RE = /^[A-HJ-NP-Z2-9]{6}$/;
-  const ONLINE_MS = 3 * 60 * 1000, SYNC_MS = 60 * 1000, MAX_FRIENDS = 100, MAX_PETS_PER_VISIT = 20;
+  const ONLINE_MS = 5 * 60 * 1000, SYNC_MS = 150 * 1000, MAX_VISIT_PETS = 999, MAX_FRIENDS = 100, MAX_PETS_PER_VISIT = 20;
 
   const ls = {
     get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
@@ -215,6 +215,15 @@ window.PuffyFriends = (() => {
         else for (const p of rows) list.appendChild(playerRow(p, want === 0));
       } catch (e) { if (tab === want) { list.innerHTML = ''; fail(); } }
     }
+    function removeBtn(onSure) { // ✕ that asks once before it removes
+      const x = el('button', 'frm', '✕'); x.type = 'button'; x.setAttribute('aria-label', t('remove'));
+      let sure = false;
+      x.addEventListener('click', () => {
+        if (!sure) { sure = true; x.textContent = t('removeQ'); x.classList.add('sure'); return; }
+        onSure();
+      });
+      return x;
+    }
     function playerRow(p, inList) {
       const r = el('div', 'frow');
       const av = el('div', 'fav' + (isOnline(p) ? ' on' : '')); av.appendChild(face(p.look)); r.appendChild(av);
@@ -235,14 +244,10 @@ window.PuffyFriends = (() => {
           a.addEventListener('click', () => addFriend(p.id, a));
           btns.appendChild(a);
         } else if (inList) {
-          const x = el('button', 'frm', '✕'); x.type = 'button'; x.setAttribute('aria-label', t('remove'));
-          let sure = false;
-          x.addEventListener('click', () => {
-            if (!sure) { sure = true; x.textContent = t('removeQ'); x.classList.add('sure'); return; }
+          btns.appendChild(removeBtn(() => {
             me.friends = (me.friends || []).filter((id) => id !== p.id);
             sync(true).then(() => r.remove()).catch(fail);
-          });
-          btns.appendChild(x);
+          }));
         }
       }
       r.appendChild(btns);
@@ -258,6 +263,7 @@ window.PuffyFriends = (() => {
       r.appendChild(info);
       const btns = el('div', 'fbtns');
       if (!(me.friends || []).includes(v.id)) { const a = el('button', 'fadd', t('add')); a.type = 'button'; a.addEventListener('click', () => addFriend(v.id, a)); btns.appendChild(a); }
+      btns.appendChild(removeBtn(() => commit([{ delete: full('players/' + me.id + '/visits/' + v.id) }]).then(() => r.remove()).catch(fail)));
       r.appendChild(btns);
       return r;
     }
@@ -351,7 +357,7 @@ window.PuffyFriends = (() => {
     let pets = 0, petsSent = 0, lastPet = 0;
     const visitPath = () => 'players/' + p.id + '/visits/' + me.id;
     const writeVisit = () => ready().then(() => commit([{
-      update: { name: full(visitPath()), fields: C.fields({ name: me.name, em: me.em, pets }) },
+      update: { name: full(visitPath()), fields: C.fields({ name: me.name, em: me.em, pets: Math.min(pets, MAX_VISIT_PETS) }) },
       updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
     }])).catch(() => {});
     writeVisit();

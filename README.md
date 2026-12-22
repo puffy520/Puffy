@@ -25,6 +25,9 @@
 
 - 本機玩家的進度存在瀏覽器的 localStorage；用 Puffy 帳號登入的玩家，進度存在 Firebase 的 `saves/{uid}`。
 - **安全規則**：`js/cloud.js`、`js/friends.js` 存進資料庫的欄位，必須和 `firestore.rules` 允許的欄位一致，不然存檔會失敗。改了其中一個，就要一起改另一個，再把 `firestore.rules` 的內容貼到 Firebase 主控台 → Firestore Database → 規則 → 發布。
+- **存檔頻率**：Firebase 免費方案每天只能寫入 20,000 次，由所有玩家共用。`js/login.js` 會先存在裝置上，再隔一段時間送到雲端（重要變動 30 秒內、其他 3 分鐘、關閉頁面時立刻送出），不要改成每次變動都寫入。
+- **用帳號名稱註冊的帳號**背後是 `名稱@<projectId>.firebaseapp.com`。早期用的是 `@player.puffy.app`（別人買得到的網域），舊帳號登入時會自動搬到新網域；要搬得成，Firebase 主控台 → Authentication → Settings → User actions 的「Email enumeration protection」必須關閉。
+- 改了 `js/` 裡的檔案，記得把 `index.html` 裡對應的 `?v=` 數字加一，不然玩家的瀏覽器會繼續用舊版。
 - 不要放任何密碼或私人資料到這個倉庫，它是公開的。`firebase-config.js` 裡的 apiKey 本來就是公開的，安全是靠 `firestore.rules` 保護。
 - 推送到 `main` 後，大約 1～2 分鐘網址就會更新。
 

@@ -18,8 +18,11 @@ window.PuffyCloud = (() => {
   const TOKEN = (EMU.auth ? EMU.auth + '/' : 'https://') + 'securetoken.googleapis.com/v1';
   const DOCS = enabled ? 'projects/' + CFG.projectId + '/databases/(default)/documents' : '';
   const FS = (EMU.firestore || 'https://firestore.googleapis.com') + '/v1/' + DOCS;
-  // accounts made with a plain name get this made-up email domain (Firebase needs an email)
-  const NAME_DOMAIN = 'player.puffy.app';
+  // Accounts made with a plain name get a made-up email (Firebase needs one). The domain must be one nobody
+  // else can own, because whoever receives its mail could reset those passwords: this is the project's own
+  // Firebase address. OLD_NAME_DOMAIN was used before that and can be bought; migrate() moves accounts off it.
+  const NAME_DOMAIN = (enabled ? CFG.projectId : 'puffy') + '.firebaseapp.com';
+  const OLD_NAME_DOMAIN = 'player.puffy.app';
 
   const ls = {
     get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
@@ -75,16 +78,44 @@ window.PuffyCloud = (() => {
     return pending[m];
   }
   const toEmail = (login) => { const x = String(login || '').trim().toLowerCase(); return x.includes('@') ? x : x + '@' + NAME_DOMAIN; };
-  const displayLogin = (email) => (email || '').endsWith('@' + NAME_DOMAIN) ? email.slice(0, -NAME_DOMAIN.length - 1) : (email || '');
+  const onDomain = (email, d) => (email || '').endsWith('@' + d);
+  const isName = (email) => onDomain(email, NAME_DOMAIN) || onDomain(email, OLD_NAME_DOMAIN);
+  const displayLogin = (email) => isName(email) ? email.slice(0, email.lastIndexOf('@')) : (email || '');
+  const oldEmail = (login) => String(login || '').trim().toLowerCase() + '@' + OLD_NAME_DOMAIN;
   async function signUp(login, password) {
     const email = toEmail(login);
+    if (!String(login).includes('@')) {
+      // the name may still belong to an account on the old domain (Firebase only tells when email enumeration protection is off)
+      const q = await post(AUTH + '/accounts:createAuthUri?key=' + CFG.apiKey, { identifier: oldEmail(login), continueUri: 'http://localhost' }).catch(() => null);
+      if (q && q.registered) { const e = new Error('EMAIL_EXISTS'); e.status = 400; e.code = 'EMAIL_EXISTS'; throw e; }
+    }
     const j = await post(AUTH + '/accounts:signUp?key=' + CFG.apiKey, { email, password, returnSecureToken: true });
     return keep('account', j, email);
   }
   async function signIn(login, password) {
     const email = toEmail(login);
-    const j = await post(AUTH + '/accounts:signInWithPassword?key=' + CFG.apiKey, { email, password, returnSecureToken: true });
-    return keep('account', j, email);
+    const go = (em) => post(AUTH + '/accounts:signInWithPassword?key=' + CFG.apiKey, { email: em, password, returnSecureToken: true });
+    try { return keep('account', await go(email), email); }
+    catch (e) {
+      if (String(login).includes('@') || !/INVALID_LOGIN|EMAIL_NOT_FOUND|INVALID_PASSWORD/.test(e.code || '')) throw e;
+      const old = oldEmail(login), j = await go(old);
+      keep('account', j, old); await migrate(true);
+      return sessions.account;
+    }
+  }
+  // Moves a name account from OLD_NAME_DOMAIN to NAME_DOMAIN (same uid, password and progress). Firebase refuses
+  // while "Email enumeration protection" is on; the account then stays as it is and this tries again another day.
+  const MIG_KEY = 'puffy-mig-tried';
+  async function migrate(now) {
+    const s = sessions.account; if (!s || !onDomain(s.email, OLD_NAME_DOMAIN)) return false;
+    if (!now && Date.now() - (ls.get(MIG_KEY) || 0) < 86400000) return false;
+    ls.set(MIG_KEY, Date.now());
+    try {
+      const email = displayLogin(s.email) + '@' + NAME_DOMAIN;
+      const j = await post(AUTH + '/accounts:update?key=' + CFG.apiKey, { idToken: await token('account'), email, returnSecureToken: true });
+      if (sessions.account && sessions.account.uid === j.localId && j.idToken) keep('account', j, email);
+      return true;
+    } catch (e) { return false; }
   }
   function resetPassword(email) { return post(AUTH + '/accounts:sendOobCode?key=' + CFG.apiKey, { requestType: 'PASSWORD_RESET', email: toEmail(email) }); }
   function signOut() { sessions.account = null; ls.del(ACCT_KEY); if (mode === 'account') mode = 'anon'; }
@@ -117,10 +148,10 @@ window.PuffyCloud = (() => {
   const full = (path) => DOCS + '/' + path;
 
   async function api(method, path, body) {
-    const tk = await token();
+    const tk = await token(), text = body ? JSON.stringify(body) : undefined;
     const r = await fetch(FS + path, {
       method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk },
-      body: body ? JSON.stringify(body) : undefined,
+      body: text, keepalive: !!text && text.length < 20000, // lets a save finish while the page is closing
     });
     if (r.status === 404 && method === 'GET') return null;
     const j = await r.json().catch(() => ({}));
@@ -158,9 +189,9 @@ window.PuffyCloud = (() => {
   return {
     enabled, ls,
     get mode() { return mode; }, useAccount(on) { mode = on && sessions.account ? 'account' : 'anon'; },
-    get account() { return sessions.account ? { uid: sessions.account.uid, email: sessions.account.email, login: displayLogin(sessions.account.email), byName: (sessions.account.email || '').endsWith('@' + NAME_DOMAIN) } : null; },
+    get account() { return sessions.account ? { uid: sessions.account.uid, email: sessions.account.email, login: displayLogin(sessions.account.email), byName: isName(sessions.account.email) } : null; },
     uid() { const s = sessions[mode]; return s && s.uid; },
-    token, signUp, signIn, signOut, resetPassword, displayLogin,
+    token, signUp, signIn, signOut, migrate, resetPassword, displayLogin,
     enc, fields, getDoc, commit, query, getMany, full, serverTime,
     loadSave, writeSave,
   };
