@@ -116,6 +116,11 @@ const PuffyArt = (() => {
     el('rect', { x: 110, y: 152, width: 120, height: 16, fill: '#d23b3b' }, band);
     for (let x = 128; x < 220; x += 14) el('path', { d: `M${x} 160 l4 -4 l4 4 l-4 4 z`, fill: '#fff' }, band);
     for (let x = 132; x < 215; x += 18) { el('circle', { cx: x, cy: 141, r: 2, fill: '#fff' }, band); el('circle', { cx: x + 9, cy: 181, r: 2, fill: '#fff' }, band); }
+    // Soft ribbing and tiny snowflake stitches give the knit a handmade finish.
+    el('path', { d: 'M129 139 Q170 128 211 139 M129 181 Q170 192 211 181', stroke: '#8fbd91', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round', opacity: .8 }, band);
+    for (const [x, y] of [[145,145],[196,176]]) {
+      el('path', { d: `M${x} ${y - 4}v8 M${x - 4} ${y}h8 M${x - 3} ${y - 3}l6 6 M${x + 3} ${y - 3}l-6 6`, stroke: '#fff4d8', 'stroke-width': 1.4, 'stroke-linecap': 'round' }, band);
+    }
     el('path', { d: 'M126 146 Q120 165 128 186', stroke: '#24653f', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round', 'stroke-dasharray': '2 4' }, g);
     // Santa suit
     g = wear('body:santa');
@@ -201,9 +206,14 @@ const PuffyArt = (() => {
     const earF = el('g', { class: 'p-ear p-ear-f' }, head);
     earF.style.transformOrigin = '200px 92px';
     fluff(earF, 194, 118, 16, 27, L, { r: 7, fill: L.ear, light: L.head });
+    el('path', { d: 'M190 101 Q184 117 190 134 Q194 140 198 132 Q202 116 196 102 Z', fill: L.earInner, opacity: .42 }, earF);
     for (let i = 0; i < 3; i++) {
       const x = 187 + i * 7;
       el('path', { d: `M${x} 100 q-4 10 0 20 q4 10 0 20`, stroke: L.earStrand, 'stroke-width': 1.6, fill: 'none', opacity: .55, 'stroke-linecap': 'round' }, earF);
+    }
+    // A few loose curls catch the light across the rounded teddy-bear crown.
+    for (const [x, y, r] of [[226,68,4],[239,63,3],[252,70,4],[231,82,3],[246,84,3]]) {
+      el('path', { d: `M${x-r} ${y} Q${x-r} ${y-r} ${x} ${y-r} Q${x+r} ${y-r} ${x+r} ${y}`, stroke: '#d8d4d0', 'stroke-width': 1.7, fill: 'none', opacity: .68, 'stroke-linecap': 'round' }, head);
     }
     // ----- neck & head accessories -----
     g = wear('head:santahat', head);
