@@ -105,33 +105,64 @@
     const acc = C.account; if (!acc) throw new Error('SIGNED_OUT');
     const cloud = await withTimeout(C.loadSave(), 12000);
     let data = cloud && cloud.state ? cloud.state : null, lastAt = cloud ? cloud.at : 0;
-    let lastJson = data ? JSON.stringify(data) : '', pending = null, writing = null, timer = null;
+    // Every change is kept on this device at once and sent to the cloud less often, because the database has a
+    // daily write limit shared by all players: changes that matter (coins, purchases, chat...) within 30 seconds,
+    // Puffy's slowly moving stats every 3 minutes, and anything unsaved when the page is hidden or closed.
+    const SOON = 30000, LATER = 180000, RETRY = 60000, WARN = 300000;
+    const BACKUP = 'puffy-acct-unsaved:' + acc.uid;
+    const sigOf = (S) => JSON.stringify(Object.assign({}, S, { s: 0, last: 0 }));
+    let lastSig = data ? sigOf(data) : '';
+    // progress that never reached the cloud (offline, limit reached): use it unless the cloud has something newer
+    const bk = ls.get(BACKUP), restored = !!(bk && bk.state && lastAt <= bk.base);
+    if (restored) data = bk.state; else if (bk) ls.del(BACKUP);
+    let pending = restored ? data : null, writing = null, timer = null, stopped = false;
+    let lastTry = restored ? 0 : Date.now(), failing = false, warnedAt = 0;
+    const plan = () => {
+      clearTimeout(timer); if (!pending || stopped) return;
+      const gap = failing ? RETRY : sigOf(pending) !== lastSig ? SOON : LATER;
+      timer = setTimeout(flush, Math.max(4000, lastTry + gap - Date.now()));
+    };
     const flush = () => {
+      if (stopped) return Promise.resolve();
       if (writing) return writing.then(flush);
       if (!pending) return Promise.resolve();
-      const json = pending; pending = null;
-      if (json === lastJson) return Promise.resolve();
-      writing = C.writeSave(JSON.parse(json))
-        .then((at) => { lastJson = json; lastAt = at; })
-        .catch(() => { if (!pending) pending = json; })
-        .finally(() => { writing = null; });
+      const state = pending; pending = null; lastTry = Date.now(); clearTimeout(timer);
+      writing = C.writeSave(state)
+        .then((at) => {
+          lastSig = sigOf(state); lastAt = at;
+          if (pending) ls.set(BACKUP, { state: pending, base: lastAt }); else ls.del(BACKUP);
+          if (failing) { failing = false; if (P.onSaveStatus) P.onSaveStatus(true); }
+        })
+        .catch(() => {
+          if (!pending) pending = state;
+          failing = true;
+          if (Date.now() - warnedAt > WARN) { warnedAt = Date.now(); if (P.onSaveStatus) P.onSaveStatus(false); }
+        })
+        .finally(() => { writing = null; plan(); });
       return writing;
     };
     const P = {
       id: 'acct', account: true, cloud: true, name: (data && data.nick) || acc.login, em: '☁️', data,
+      get unsaved() { return failing; }, onSaveStatus: null, // game.js sets it to tell the player
       rename() {},
       store(S) {
-        const c = Object.assign({}, S); if (Array.isArray(c.chat)) c.chat = c.chat.slice(-40);
-        pending = JSON.stringify(c); ls.set('puffy-lang', S.lang);
-        clearTimeout(timer); timer = setTimeout(flush, 4000);
+        if (stopped) return;
+        const c = JSON.parse(JSON.stringify(S)); if (Array.isArray(c.chat)) c.chat = c.chat.slice(-40);
+        pending = c; ls.set(BACKUP, { state: c, base: lastAt }); ls.set('puffy-lang', S.lang);
+        plan();
       },
       flush, logout,
     };
-    // another device saved after us: reload to pick up its progress
+    // another device saved after us: reload to pick up its progress (game.js saves when the page is hidden, so
+    // the only thing left unsaved here is Puffy's stats, unless saving failed)
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { flush(); return; }
-      C.loadSave().then((c) => { if (c && c.at > lastAt + 1500 && !pending && !writing) location.reload(); }).catch(() => {});
+      if (document.hidden || stopped) return;
+      C.loadSave().then((c) => {
+        if (!c || c.at <= lastAt + 1500 || writing || failing || (pending && sigOf(pending) !== lastSig)) return;
+        stopped = true; clearTimeout(timer); ls.del(BACKUP); location.reload();
+      }).catch(() => {});
     });
+    C.migrate();
     return P;
   }
   async function pickAccount() {

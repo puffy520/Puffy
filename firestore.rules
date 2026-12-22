@@ -17,7 +17,10 @@ service cloud.firestore {
         && d.lastSeen == request.time;
     }
     function ownsPlayer(id) {
-      return get(/databases/$(database)/documents/players/$(id)).data.owner == request.auth.uid;
+      return playerData(id).owner == request.auth.uid;
+    }
+    function playerData(id) {
+      return get(/databases/$(database)/documents/players/$(id)).data;
     }
 
     // saves/{uid}: a Puffy account's game progress; only that account can read or write it
@@ -46,10 +49,16 @@ service cloud.firestore {
       // visits/{visitorId}: written by the visitor, read by anyone signed in
       match /visits/{visitorId} {
         allow read: if signedIn();
-        allow write: if signedIn() && ownsPlayer(visitorId)
+        // the name and emoji must be the visitor's own, as in their player document
+        allow create, update: if signedIn() && ownsPlayer(visitorId)
+          && exists(/databases/$(database)/documents/players/$(id))
           && request.resource.data.keys().hasOnly(['name', 'em', 'pets', 'at'])
-          && request.resource.data.name is string && request.resource.data.name.size() <= 12
-          && request.resource.data.pets is int && request.resource.data.at == request.time;
+          && request.resource.data.name == playerData(visitorId).name
+          && request.resource.data.em == playerData(visitorId).em
+          && request.resource.data.pets is int && request.resource.data.pets >= 0 && request.resource.data.pets <= 999
+          && request.resource.data.at == request.time;
+        // the home's owner or the visitor can remove a visit
+        allow delete: if signedIn() && (ownsPlayer(id) || ownsPlayer(visitorId));
       }
     }
   }
