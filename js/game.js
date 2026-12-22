@@ -712,12 +712,16 @@ function startGame(PROFILE) {
   }
   $('langBtn').addEventListener('click', () => { S.lang = S.lang === 'zh' ? 'en' : 'zh'; document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant' : 'en'; buildStats(); buildActions(); render(); save(); if (mode === 'home') goHome(); if ($('chat').classList.contains('on')) renderChat(); updateTaskBadge(); updateClock(); });
   $('soundBtn').addEventListener('click', () => { S.sound = !S.sound; render(); save(); });
+  // GM accounts (Puffy account uid, not an email) get a test-coins button in settings
+  const GM_UIDS = ['eGeQqYPdBSZdySElxOpRw2Egsam1'];
+  const isGM = () => !!(PROFILE.account && window.PuffyCloud && PuffyCloud.account && GM_UIDS.includes(PuffyCloud.account.uid));
   let longT;
   document.querySelector('.name').addEventListener('click', () => {
     const who = document.createElement('p'); who.textContent = t('player') + pname() + (PROFILE.cloud ? ' ☁️' : '');
     modal(`<h2>${t('settings')}</h2>` + who.outerHTML + (PROFILE.cloud ? `<p style="font-size:13px;color:#9c7d89">${t('cloudNote')}</p>` : `<p style="font-size:13px;color:#9c7d89">${t('localNote')}</p>`), [
       { label: t('switchP'), primary: true, go: () => { save(); PROFILE.flush().finally(() => PROFILE.logout()); } },
       { label: t('reset'), go: () => modal(`<p>${t('resetQ')}</p>`, [{ label: t('no') }, { label: t('yes'), primary: true, go: () => { S = fresh(); S.seen = true; S.lang = PROFILE.lang || S.lang; save(); PROFILE.flush().finally(() => location.reload()); } }]) },
+      ...(isGM() ? [{ label: '🛠️ GM：+50000 🪙', go: () => { S.coins += 50000; save(); render(); toast('🛠️ GM +50000 🪙'); } }] : []),
       { label: t('close') }]);
   });
 
