@@ -26,7 +26,7 @@ function startGame(PROFILE) {
       missed: 'Puffy 好想你！', player: '玩家：', tasks: '任務', taskTitle: '今日任務', taskReset: '每天午夜 12 點換新任務', taskDoneT: '任務完成！', allDone: '全部完成獎勵', allDoneT: '今天的任務全部完成！',
       tk_bath: '幫 Puffy 洗澡', tk_outfit: '幫 Puffy 換衣服', tk_butt: '抓抓 Puffy 的屁股', tk_walk: '帶 Puffy 去散步', tk_feed: '餵 Puffy 吃東西',
       tkh_bath: '按「洗澡」，搓出泡泡', tkh_outfit: '打開衣櫃換一件', tkh_butt: '在她屁股附近摸 5 下', tkh_walk: '按「散步」走完一趟', tkh_feed: '按「餵食」給她吃',
-      buttSay: ['那裡！就是那裡！', '好舒服喔～', '再抓一下嘛！'], rename: '改名字', save: '儲存', newName: '新的名字', switchP: '換玩家', saveFail: '⚠️ 現在存不到雲端，進度先留在這台裝置，稍後會自動再試', saveBack: '☁️ 進度已經存到雲端了', cloudNote: '紀錄存在你的 Puffy 帳號，換裝置登入也看得到。', localNote: '紀錄存在這台裝置的瀏覽器裡。',
+      buttSay: ['那裡！就是那裡！', '好舒服喔～', '再抓一下嘛！'], rename: '改名字', save: '儲存', newName: '新的名字', switchP: '換玩家', delAcct: '刪除帳號', delAcctQ: '帳號、遊戲進度和好友資料都會永久刪除，沒辦法復原。確定的話，請輸入密碼：', delAcctYes: '永久刪除', delAcctGo: '正在刪除…', delAcctDone: '帳號和資料都刪除了，謝謝你陪 Puffy 玩 🐾', privacy: '隱私說明', saveFail: '⚠️ 現在存不到雲端，進度先留在這台裝置，稍後會自動再試', saveBack: '☁️ 進度已經存到雲端了', cloudNote: '紀錄存在你的 Puffy 帳號，換裝置登入也看得到。', localNote: '紀錄存在這台裝置的瀏覽器裡。',
       chat: '聊天', ward: '衣櫃', wardTitle: 'Puffy 的衣櫃', wBody: '衣服', wHead: '頭飾', fromAlbum: '相簿裡的衣服',
       o_none: '不穿', o_fleece: '奶油色刷毛背心', o_fleececollar: '粉黃色小裙子', o_navy: '深藍色上衣', o_sweater: '聖誕毛衣', o_santa: '聖誕老人裝',
       h_none: '不戴', h_santahat: '聖誕帽', h_antlers: '麋鹿角', h_bow: '紅色蝴蝶結', h_pinkbow: '粉紅蝴蝶結',
@@ -76,7 +76,7 @@ function startGame(PROFILE) {
       missed: 'Puffy missed you!', player: 'Player: ', tasks: 'Tasks', taskTitle: "Today's tasks", taskReset: 'New tasks every day at midnight', taskDoneT: 'Task done! ', allDone: 'All-done bonus', allDoneT: 'All tasks done today!',
       tk_bath: 'Give Puffy a bath', tk_outfit: 'Change her outfit', tk_butt: "Scratch Puffy's bottom", tk_walk: 'Take Puffy for a walk', tk_feed: 'Feed Puffy',
       tkh_bath: 'Tap Bath and make bubbles', tkh_outfit: 'Open the closet and pick something', tkh_butt: 'Pet near her bottom 5 times', tkh_walk: 'Tap Walk and finish a walk', tkh_feed: 'Tap Feed and give her food',
-      buttSay: ['Right there! Yes!', 'Ahh, so good~', 'Scratch some more!'], rename: 'Change name', save: 'Save', newName: 'New name', switchP: 'Switch player', saveFail: "⚠️ Can't reach the cloud. Progress is kept on this device and will be sent later", saveBack: '☁️ Progress saved to the cloud', cloudNote: 'Saved to your Puffy account, so it follows you to other devices.', localNote: 'Saved in this browser on this device.',
+      buttSay: ['Right there! Yes!', 'Ahh, so good~', 'Scratch some more!'], rename: 'Change name', save: 'Save', newName: 'New name', switchP: 'Switch player', delAcct: 'Delete account', delAcctQ: "Your account, progress and friends data will be deleted for good. This can't be undone. Enter your password to confirm:", delAcctYes: 'Delete forever', delAcctGo: 'Deleting…', delAcctDone: 'Your account and data are deleted. Thank you for playing with Puffy 🐾', privacy: 'Privacy', saveFail: "⚠️ Can't reach the cloud. Progress is kept on this device and will be sent later", saveBack: '☁️ Progress saved to the cloud', cloudNote: 'Saved to your Puffy account, so it follows you to other devices.', localNote: 'Saved in this browser on this device.',
       chat: 'Chat', ward: 'Closet', wardTitle: "Puffy's closet", wBody: 'Clothes', wHead: 'Hats', fromAlbum: 'From her album',
       o_none: 'None', o_fleece: 'Cream fleece vest', o_fleececollar: 'Pastel yellow skirt', o_navy: 'Navy top', o_sweater: 'Xmas sweater', o_santa: 'Santa suit',
       h_none: 'None', h_santahat: 'Santa hat', h_antlers: 'Antlers', h_bow: 'Red bow', h_pinkbow: 'Pink bow',
@@ -712,15 +712,29 @@ function startGame(PROFILE) {
   }
   $('langBtn').addEventListener('click', () => { S.lang = S.lang === 'zh' ? 'en' : 'zh'; document.documentElement.lang = S.lang === 'zh' ? 'zh-Hant' : 'en'; buildStats(); buildActions(); render(); save(); if (mode === 'home') goHome(); if ($('chat').classList.contains('on')) renderChat(); updateTaskBadge(); updateClock(); });
   $('soundBtn').addEventListener('click', () => { S.sound = !S.sound; render(); save(); });
+  function openDeleteAccount(error) {
+    modal(`<h2>${t('delAcct')}</h2><p>${t('delAcctQ')}</p><input id="delPw" class="renamein" type="password" maxlength="60" autocomplete="current-password"><p class="loginmsg" id="delMsg"></p>`, [
+      { label: t('no'), primary: true },
+      { label: t('delAcctYes'), go: () => {
+        const pw = $('delPw').value; if (!pw) return openDeleteAccount();
+        modal(`<p>${t('delAcctGo')}</p>`, []);
+        PROFILE.deleteAccount(pw, (S.visitLog && S.visitLog.ids) || []).then(
+          () => modal(`<p>${t('delAcctDone')}</p>`, [{ label: t('close'), primary: true, go: () => location.reload() }]),
+          (e) => openDeleteAccount(e.message));
+      } },
+    ]);
+    $('delMsg').textContent = error || '';
+  }
   // GM accounts (Puffy account uid, not an email) get a test-coins button in settings
   const GM_UIDS = ['eGeQqYPdBSZdySElxOpRw2Egsam1'];
   const isGM = () => !!(PROFILE.account && window.PuffyCloud && PuffyCloud.account && GM_UIDS.includes(PuffyCloud.account.uid));
   let longT;
   document.querySelector('.name').addEventListener('click', () => {
     const who = document.createElement('p'); who.textContent = t('player') + pname() + (PROFILE.cloud ? ' ☁️' : '');
-    modal(`<h2>${t('settings')}</h2>` + who.outerHTML + (PROFILE.cloud ? `<p style="font-size:13px;color:#9c7d89">${t(PROFILE.unsaved ? 'saveFail' : 'cloudNote')}</p>` : `<p style="font-size:13px;color:#9c7d89">${t('localNote')}</p>`), [
+    modal(`<h2>${t('settings')}</h2>` + who.outerHTML + (PROFILE.cloud ? `<p style="font-size:13px;color:#9c7d89">${t(PROFILE.unsaved ? 'saveFail' : 'cloudNote')}</p>` : `<p style="font-size:13px;color:#9c7d89">${t('localNote')}</p>`) + `<p class="pnote"><a class="plink" href="privacy.html?lang=${S.lang === 'en' ? 'en' : 'zh'}" target="_blank" rel="noopener">${t('privacy')}</a></p>`, [
       { label: t('switchP'), primary: true, go: () => { save(); PROFILE.flush().finally(() => PROFILE.logout()); } },
       { label: t('reset'), go: () => modal(`<p>${t('resetQ')}</p>`, [{ label: t('no') }, { label: t('yes'), primary: true, go: () => { S = fresh(); S.seen = true; S.lang = PROFILE.lang || S.lang; save(); PROFILE.flush().finally(() => location.reload()); } }]) },
+      ...(PROFILE.deleteAccount ? [{ label: t('delAcct'), go: () => openDeleteAccount() }] : []),
       ...(isGM() ? [{ label: '🛠️ GM：+50000 🪙', go: () => { S.coins += 50000; save(); render(); toast('🛠️ GM +50000 🪙'); } }] : []),
       { label: t('close') }]);
   });
