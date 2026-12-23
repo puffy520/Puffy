@@ -17,7 +17,7 @@ function startGame(PROFILE) {
       moodHappy: '超開心！', moodOk: '心情不錯', moodSad: '需要你照顧',
       full: 'Puffy 吃飽了～', tooTired: 'Puffy 好睏，先讓她睡一下吧', sleepyHint: '點「叫醒」讓她起床',
       throwHint: '把玩具往旁邊滑出去（或點一下）', walkHint: '點 Puffy 跳過障礙物，點路上的小東西收集 🪙', tripped: (n) => n ? `絆倒了！-${n} 金幣` : '絆倒了！小心看路～', jumpNice: '跳得好！',
-      bathHint: '用手指在 Puffy 身上搓一搓 🧽', bathDone: '洗得香噴噴！', walkDone: '散步完成！Puffy 好滿足',
+      bathHint: '用手指在 Puffy 身上搓一搓 🧽', bathProg: '搓泡泡', bathDone: '洗好了！香噴噴 ✨', bathLeave: '先不洗了', bathLeaveQ: '還沒洗完喔！現在離開，洗澡任務不會完成，下次要重新洗。', bathStay: '繼續洗', walkDone: '散步完成！Puffy 好滿足',
       pet: '摸摸 Puffy 她會很開心喔',
       welcomeTitle: '歡迎來到 Puffy 的家',
       welcome: '照顧 Puffy 的日常：餵她吃飯、陪她玩球、帶她散步、幫她洗澡、讓她好好睡覺。<br>直接摸摸她也可以！<br>左上角可以跟 Puffy 聊天 💬、幫她換衣服 👗，聖誕樹下的禮物每天可以拆一次 🎁<br>照顧她、完成任務可以賺金幣 🪙，到商店 🛍️ 幫她買新衣服、玩具和狗屋！<br><br>不用急，Puffy 的需求會慢慢變化，有空來看看她就好 🐾',
@@ -25,7 +25,7 @@ function startGame(PROFILE) {
       resetQ: '確定要重新開始嗎？金幣和買過的東西都會歸零。', yes: '確定', no: '取消',
       missed: 'Puffy 好想你！', player: '玩家：', tasks: '任務', taskTitle: '今日任務', taskReset: '每天午夜 12 點換新任務', taskDoneT: '任務完成！', allDone: '全部完成獎勵', allDoneT: '今天的任務全部完成！',
       tk_bath: '幫 Puffy 洗澡', tk_outfit: '幫 Puffy 換衣服', tk_butt: '抓抓 Puffy 的屁股', tk_walk: '帶 Puffy 去散步', tk_feed: '餵 Puffy 吃東西',
-      tkh_bath: '按「洗澡」，搓出泡泡', tkh_outfit: '打開衣櫃換一件', tkh_butt: '在她屁股附近摸 5 下', tkh_walk: '按「散步」走完一趟', tkh_feed: '按「餵食」給她吃',
+      tkh_bath: '按「洗澡」，搓到進度條滿', tkh_outfit: '打開衣櫃換一件', tkh_butt: '在她屁股附近摸 5 下', tkh_walk: '按「散步」走完一趟', tkh_feed: '按「餵食」給她吃',
       buttSay: ['那裡！就是那裡！', '好舒服喔～', '再抓一下嘛！'], rename: '改名字', save: '儲存', newName: '新的名字', switchP: '換玩家', delAcct: '刪除帳號', delAcctQ: '帳號、遊戲進度和好友資料都會永久刪除，沒辦法復原。確定的話，請輸入密碼：', delAcctYes: '永久刪除', delAcctGo: '正在刪除…', delAcctDone: '帳號和資料都刪除了，謝謝你陪 Puffy 玩 🐾', privacy: '隱私說明', saveFail: '⚠️ 現在存不到雲端，進度先留在這台裝置，稍後會自動再試', saveBack: '☁️ 進度已經存到雲端了', cloudNote: '紀錄存在你的 Puffy 帳號，換裝置登入也看得到。', localNote: '紀錄存在這台裝置的瀏覽器裡。',
       chat: '聊天', ward: '衣櫃', wardTitle: 'Puffy 的衣櫃', wBody: '衣服', wHead: '頭飾', fromAlbum: '相簿裡的衣服',
       o_none: '不穿', o_fleece: '奶油色刷毛背心', o_fleececollar: '粉黃色小裙子', o_navy: '深藍色上衣', o_sweater: '聖誕毛衣', o_santa: '聖誕老人裝',
@@ -67,7 +67,7 @@ function startGame(PROFILE) {
       moodHappy: 'Super happy!', moodOk: 'Feeling good', moodSad: 'Needs some care',
       full: 'Puffy is full~', tooTired: 'Puffy is sleepy. Let her nap first', sleepyHint: 'Tap "Wake" to wake her up',
       throwHint: 'Swipe the toy to throw it (or tap)', walkHint: 'Tap Puffy to jump obstacles, tap things on the path for 🪙', tripped: (n) => n ? `Oops, tripped! -${n} coins` : 'Oops, tripped! Watch the path~', jumpNice: 'Nice jump!',
-      bathHint: 'Rub Puffy with your finger 🧽', bathDone: 'Squeaky clean!', walkDone: 'Great walk! Puffy is happy',
+      bathHint: 'Rub Puffy with your finger 🧽', bathProg: 'Scrubbing', bathDone: 'All clean! ✨', bathLeave: 'Stop bath', bathLeaveQ: "The bath isn't finished! If you leave now, the bath task won't count and you'll start over next time.", bathStay: 'Keep washing', walkDone: 'Great walk! Puffy is happy',
       pet: 'Pet Puffy, she loves it',
       welcomeTitle: "Welcome to Puffy's home",
       welcome: 'Take care of Puffy: feed her, play ball, go for walks, give her baths and let her sleep.<br>You can pet her too!<br>Use the buttons at the top left to chat with Puffy 💬 and dress her up 👗. Open a present under the tree once a day 🎁<br>Caring for her and finishing tasks earns coins 🪙. Spend them in the shop 🛍️ on new clothes, toys and dog houses!<br><br>No rush. Her needs change slowly, just visit when you like 🐾',
@@ -75,7 +75,7 @@ function startGame(PROFILE) {
       resetQ: 'Start over? Coins and everything you bought will reset.', yes: 'Yes', no: 'Cancel',
       missed: 'Puffy missed you!', player: 'Player: ', tasks: 'Tasks', taskTitle: "Today's tasks", taskReset: 'New tasks every day at midnight', taskDoneT: 'Task done! ', allDone: 'All-done bonus', allDoneT: 'All tasks done today!',
       tk_bath: 'Give Puffy a bath', tk_outfit: 'Change her outfit', tk_butt: "Scratch Puffy's bottom", tk_walk: 'Take Puffy for a walk', tk_feed: 'Feed Puffy',
-      tkh_bath: 'Tap Bath and make bubbles', tkh_outfit: 'Open the closet and pick something', tkh_butt: 'Pet near her bottom 5 times', tkh_walk: 'Tap Walk and finish a walk', tkh_feed: 'Tap Feed and give her food',
+      tkh_bath: 'Tap Bath and rub until the bar is full', tkh_outfit: 'Open the closet and pick something', tkh_butt: 'Pet near her bottom 5 times', tkh_walk: 'Tap Walk and finish a walk', tkh_feed: 'Tap Feed and give her food',
       buttSay: ['Right there! Yes!', 'Ahh, so good~', 'Scratch some more!'], rename: 'Change name', save: 'Save', newName: 'New name', switchP: 'Switch player', delAcct: 'Delete account', delAcctQ: "Your account, progress and friends data will be deleted for good. This can't be undone. Enter your password to confirm:", delAcctYes: 'Delete forever', delAcctGo: 'Deleting…', delAcctDone: 'Your account and data are deleted. Thank you for playing with Puffy 🐾', privacy: 'Privacy', saveFail: "⚠️ Can't reach the cloud. Progress is kept on this device and will be sent later", saveBack: '☁️ Progress saved to the cloud', cloudNote: 'Saved to your Puffy account, so it follows you to other devices.', localNote: 'Saved in this browser on this device.',
       chat: 'Chat', ward: 'Closet', wardTitle: "Puffy's closet", wBody: 'Clothes', wHead: 'Hats', fromAlbum: 'From her album',
       o_none: 'None', o_fleece: 'Cream fleece vest', o_fleececollar: 'Pastel yellow skirt', o_navy: 'Navy top', o_sweater: 'Xmas sweater', o_santa: 'Santa suit',
@@ -599,45 +599,65 @@ function startGame(PROFILE) {
     doneBtn(t('back'), () => { if (prog > 30) gain('walk', prog * 0.6); leave(); });
   };
 
-  // bath: rub Puffy to make bubbles
+  // bath: rub Puffy to make bubbles. Progress counts time spent rubbing (not pointer events, whose rate differs
+  // between phones), and the clean stat, the progress bar and the daily task all finish together at 100%
+  const BATH_MS = 5000;
   actions.bath = () => {
-    setMode('bath'); document.body.classList.add('bathing'); toast(t('bathHint'), 2600);
+    setMode('bath'); document.body.classList.add('bathing');
     moveTo(50, () => { puffy.style.bottom = '9%'; });
-    const sponge = $('sponge'); let scrub = 0, down = false, lastB = 0, finished = false;
-    const onDown = (e) => { down = true; move(e); };
+    const sponge = $('sponge'), startClean = S.s.clean;
+    let rubbed = 0, pct = 0, last = null, down = false, lastB = 0, finished = false;
+    const showProgress = () => {
+      $('bathBar').style.width = pct + '%';
+      $('bathHint').textContent = finished ? t('bathDone') : pct ? t('bathProg') + ' ' + pct + '%' : t('bathHint');
+    };
+    const onDown = (e) => { down = true; last = null; move(e); };
     const onUp = () => { down = false; sponge.style.display = 'none'; };
     function move(e) {
       if (!down || finished) return;
       const r = sceneRect(); const x = e.clientX - r.left, y = e.clientY - r.top;
       sponge.style.display = 'block'; sponge.style.left = x + 'px'; sponge.style.top = y + 'px';
       const b = puffyBox();
-      if (x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) {
-        scrub += 1;
-        const now = Date.now();
-        if (now - lastB > 60) {
-          lastB = now; const bb = document.createElement('div'); bb.className = 'bubble';
-          const sz = 14 + Math.random() * 22; bb.style.width = bb.style.height = sz + 'px';
-          bb.style.left = (x - sz / 2 + Math.random() * 30 - 15) + 'px'; bb.style.top = (y - sz / 2 + Math.random() * 20 - 10) + 'px';
-          scene.appendChild(bb); setTimeout(() => bb.remove(), 1800);
-          if (Math.random() < 0.25) sfx.pop();
-        }
-        if (scrub % 25 === 0) { flash('joy', 600); gain('clean', 8); }
-        if (scrub > 260 && !finished) rinse();
+      if (!(x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h)) { last = null; return; }
+      const now = Date.now();
+      if (now - lastB > 60) {
+        lastB = now; const bb = document.createElement('div'); bb.className = 'bubble';
+        const sz = 14 + Math.random() * 22; bb.style.width = bb.style.height = sz + 'px';
+        bb.style.left = (x - sz / 2 + Math.random() * 30 - 15) + 'px'; bb.style.top = (y - sz / 2 + Math.random() * 20 - 10) + 'px';
+        scene.appendChild(bb); setTimeout(() => bb.remove(), 1800);
+        if (Math.random() < 0.25) sfx.pop();
       }
+      if (!last) { last = { x, y, at: now }; return; }
+      if (Math.hypot(x - last.x, y - last.y) < 2) return;
+      rubbed += Math.max(0, Math.min(now - last.at, 100)); last = { x, y, at: now }; // a pause counts for 0.1s at most
+      const p = Math.min(100, Math.floor(rubbed / BATH_MS * 100));
+      if (p === pct) return;
+      if (Math.floor(p / 10) > Math.floor(pct / 10)) flash('joy', 600);
+      pct = p; S.s.clean = clamp(startClean + (100 - startClean) * pct / 100); render();
+      if (pct >= 100) rinse(); else showProgress();
     }
     function rinse() {
-      finished = true; onUp();
+      finished = true; onUp(); doneBtn(null); showProgress();
+      gain('fun', 5); taskDone('bath');
       const b = puffyBox();
       for (let i = 0; i < 14; i++) setTimeout(() => { fx(b.x + Math.random() * b.w, b.y + Math.random() * b.h * 0.5, '💧'); sfx.splash(); }, i * 80);
       setTimeout(() => {
-        S.s.clean = 100; gain('fun', 5); taskDone('bath'); flash('jump', 600); flash('joy', 1500); sfx.yay(); toast(t('bathDone'));
+        flash('jump', 600); flash('joy', 1500); sfx.yay();
         const h = headPoint(); addCoins(20, h.x, h.y); fx(h.x, h.y - 10, '✨');
       }, 1200);
+      setTimeout(leave, 3000);
     }
-    scene.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', move); window.addEventListener('pointerup', onUp);
-    doneBtn(t('done'), () => {
-      scene.removeEventListener('pointerdown', onDown); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', onUp);
-      document.body.classList.remove('bathing'); goHome();
+    function leave() {
+      scene.removeEventListener('pointerdown', onDown); window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp);
+      onUp(); document.body.classList.remove('bathing'); goHome();
+    }
+    scene.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
+    showProgress();
+    doneBtn(t('bathLeave'), () => {
+      if (tasksToday().done.bath) { leave(); return; }
+      modal(`<p>${t('bathLeaveQ')}</p>`, [{ label: t('bathLeave'), go: leave }, { label: t('bathStay'), primary: true }]);
     });
   };
 

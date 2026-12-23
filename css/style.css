@@ -116,6 +116,12 @@ body.walking .walkui { display: block; }
 .tub { position: absolute; left: 10%; right: 10%; bottom: 0; height: 17%; background: #fff; border-radius: 40px 40px 0 0; box-shadow: inset 0 10px 0 #e6f4ff; z-index: 6; display: none; }
 .tub::before { content: ''; position: absolute; left: 6%; right: 6%; top: 8px; height: 20px; border-radius: 10px; background: #9fdcff; }
 body.bathing .tub { display: block; }
+body.bathing .scene { touch-action: none; }
+.bathui { position: absolute; left: 0; right: 0; top: 22px; display: none; padding: 0 14px; z-index: 13; pointer-events: none; }
+body.bathing .bathui { display: block; }
+.bathhint { width: fit-content; margin: 6px auto 0; padding: 4px 14px; border-radius: 14px; background: rgba(255,255,255,.92); font-weight: 800; font-size: 15px; }
+body.bathing .toast.on { transform: translate(-50%, 68px); }
+body.bathing #a-bath { opacity: 1; }
 
 /* toast + panels */
 .toast { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -80px); background: #fff; border-radius: 16px; padding: 8px 16px; font-weight: 700; box-shadow: 0 3px 0 #f3c9d5; transition: transform .35s; z-index: 30; white-space: nowrap; font-size: 15px; }
